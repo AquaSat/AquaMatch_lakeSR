@@ -5,38 +5,49 @@ default:
   # enter google email here
   google_email: ""
   
-  # the center calculation will not run, and previously-
-  # collated centers will be used
+  # boolean, indication of whether the the center calculation (-a- gorup) will 
+  # run, or if previously-collated centers will be used. 
   calculate_centers: FALSE 
   
   # yyyy-mm-dd of version, must be a date listed in the 
   # suffix of the files documented wihtin the 
-  # a_Calculate_Centers/out/poi_flagged_drive_ids.csv file
-  centers_version: "2025-02-12" 
+  # a_Calculate_Centers/out/poi_flagged_drive_ids_v*.csv files if 
+  # calculate_centers is set to FALSE
+  centers_version: "2026-10-20" 
   
-  # boolean, the GEE acquisition will not be run, and previously-collated
-  # data will be used
+  # boolean, whether the GEE pipeline will be run (the -b- group) or if 
+  # previously-collated data will be used. If set to TRUE, version settings
+  # are made in the `b_pull_Landast_SRST_poi/config_files/` yml
   run_GEE: FALSE 
   
   # yyyy-mm-dd of version, must be a date listed in the 
-  # suffix of the .csv files stored in c_collate_Landsat_data/out/
-  collated_version: "2025-02-12" 
+  # suffix of the .csv files stored in c_collate_Landsat_data/out/ and
+  # b_pull_Landsat_SRST_poi/out/ if run_GEE is FALSE
+  collated_version: "2026-10-29" 
   
-  # optional. character string, parent folder 
-  # location to store files on Google Drive. Can also be "" if no parent folder desired.
-  # Only used if calculate_centers, run_gee, and/or update_and_share set to TRUE.
-  parent_Drive_folder: "~/lakeSR_Landsat_C2/" 
+  # optional. character string, parent folder
+  # location to store the QA'd files on Google Drive. Can also be "" if no
+  # parent folder desired. Only used if share_to_Drive is TRUE. (The -b- and -c-
+  # groups use `parent_folder` in the GEE configuration file.)
+  parent_Drive_folder: "~/lakeSR_Landsat_C2/"
+
+  # boolean, indication of whether the QA steps (-d- group) should be run
+  # locally. If TRUE, the collated files are QA'd locally and lakeSR files and
+  # metadata exports are created. If FALSE, the previously-shared lakeSR files
+  # and metadata exports with the `qa_version` below will be downloaded and used
+  # in the pipeline. Must be TRUE if run_GEE or update_bookdown is TRUE.
+  run_QA: FALSE
+
+  # yyyy-mm-dd of filtered/qa'd files to filter by if
+  # run_QA is FALSE, otherwise, the NEW version date you are creating.
+  qa_version: "2026-10-29"
   
-  # boolean, indication of whether the qa steps should be 
-  # re-run and updated to Drive. If TRUE, qa steps will be run locally and .csv
-  # and feather files will be created and sent to drive. If FALSE, the previously-
-  # created/shared files with the `qa_version` below will be used in the pipeline.
-  update_and_share: FALSE 
-  
-  # yyyy-mm-dd of filtered/qa'd files to filter by if 
-  # update_and_share is FALSE, otherwise, the NEW version date you are creating.
-  qa_version: "2025-06-04" 
-  
+  # boolean, indication of whether the outputs of the groups that are run should
+  # be sent to Google Drive and their Drive ids saved in the repository. This is
+  # intended for admin updates (ROSSyndicate) only: a full update stores ~385 GB
+  # per version on Drive. See the README for storage requirements.
+  share_to_Drive: FALSE
+
   # boolean, if the bookdown will be re-rendered
   update_bookdown: FALSE 
   
@@ -46,14 +57,14 @@ default:
 
 admin_update:
   # this setting will run the entire pipeline and will create publicly available 
-  # files using the google_email account listed
+  # files using the google_email account listed unless changed.
   google_email: "therossyndicate@gmail.com" 
   calculate_centers: TRUE
-  centers_version: "2026-10-20" # update upon initial run, or if changes in -a-
-  # group. if unchanged, updated files will be overwritten.
+  centers_version: "2026-10-20" 
   run_GEE: TRUE 
   parent_Drive_folder: "~/lakeSR_Landsat_C2_2026/"
-  update_and_share: TRUE 
-  qa_version: "2026-10-20"
+  run_QA: TRUE
+  share_to_Drive: TRUE
+  qa_version: "2026-10-29"
   update_bookdown: TRUE 
   siteSR_repo_directory: "../AquaMatch_siteSR_WQP/" 

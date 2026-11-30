@@ -103,7 +103,6 @@ if (config::get(config = general_config)$calculate_centers) {
           mutate(lakeSR_id = paste(huc4, row_number(), sep = "_"), 
                  .by = huc4) %>% 
           rename(nhd_id = permanent_identifier) %>% 
-          mutate(nhd_source = "NHDBestRes") %>% 
           select(-c(reachcode_match, huc4)) %>% 
           relocate(lakeSR_id, nhd_id)
       }
@@ -140,68 +139,48 @@ if (config::get(config = general_config)$calculate_centers) {
                          ".csv"))
         poi_with_flags
       }
-    ),
-    
-    # check for drive folder if set to export
-    tar_target(
-      name = a_check_Drive_targets_folder,
-      command = {
-        b_check_Drive_parent_folder
-        tryCatch({
-          drive_auth(lakeSR_config$google_email)
-          folder_name = "lakeSR_targets"
-          if (b_yml_poi$parent_folder != "") {
-            path <- file.path("~",
-                              b_yml_poi$parent_folder, 
-                              folder_name)
-          } else {
-            path <- folder_name
-          }
-          drive_ls(path, type = "folder")
-          return(path)
-        }, error = function(e) {
-          if (b_yml_poi$parent_folder != "") {
-            drive_mkdir(name = folder_name,
-                        path = b_yml_poi$parent_folder)
-          } else {
-            drive_mkdir(name = folder_name)
-          }
-          return(path)
-        })
-      },
-      packages = "googledrive",
-      cue = tar_cue("always"),
-      deploy = "main"
-    ),
-    
-    # send poi file to drive 
-    tar_target(
-      name = a_send_combined_poi_to_drive,
-      command = {
-        export_single_target(
-          target = a_poi_with_flags, 
-          drive_path = a_check_Drive_targets_folder,
-          google_email = lakeSR_config$google_email,
-          date_stamp = lakeSR_config$centers_version,
-          file_type = ".csv")
-      },
-      packages = c("tidyverse", "googledrive")
-    ),
-    
-    # get drive_ids, store
-    tar_target(
-      name = a_save_combined_poi_info,
-      command = {
-        drive_ids <- a_send_combined_poi_to_drive %>% 
-          select(name, id)
-        write_csv(drive_ids,
-                  "a_Calculate_Centers/out/poi_flagged_drive_ids.csv")
-        drive_ids
-      },
-      packages = c("tidyverse", "googledrive")
     )
     
   )
+  
+  # Admin updates only: send the centers to Drive -----------------------------
+  
+  if (config::get(config = general_config)$share_to_Drive) {
+    
+    a_Calculate_Centers_list <- c(a_Calculate_Centers_list, list(
+
+      # send poi file to drive (the folder is checked in
+      # `a_check_Drive_targets_folder`, below)
+      tar_target(
+        name = a_send_combined_poi_to_drive,
+        command = {
+          export_single_target(
+            target = a_poi_with_flags, 
+            drive_path = a_check_Drive_targets_folder,
+            google_email = lakeSR_config$google_email,
+            date_stamp = lakeSR_config$centers_version,
+            file_type = ".csv")
+        },
+        packages = c("tidyverse", "googledrive")
+      ),
+    
+      # get drive_ids, store
+      tar_target(
+        name = a_save_combined_poi_info,
+        command = {
+          drive_ids <- a_send_combined_poi_to_drive %>% 
+            select(name, id)
+          write_csv(drive_ids,
+                    paste0("a_Calculate_Centers/out/poi_flagged_drive_ids_v",
+                           lakeSR_config$centers_version, ".csv"))
+          drive_ids
+        },
+        packages = c("tidyverse", "googledrive")
+      )
+      
+    ))
+    
+  }
   
 } else {
   
@@ -224,7 +203,8 @@ if (config::get(config = general_config)$calculate_centers) {
     
     tar_file_read(
       name = a_combined_poi_drive_ids,
-      command ="a_Calculate_Centers/out/poi_flagged_drive_ids.csv",
+      command = paste0("a_Calculate_Centers/out/poi_flagged_drive_ids_v",
+                       lakeSR_config$centers_version, ".csv"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -244,7 +224,56 @@ if (config::get(config = general_config)$calculate_centers) {
       },
       packages = c("tidyverse", "googledrive")
     )
-    
+
   )
-  
+
+}
+
+# Admin updates with a GEE run: Drive folder for centers and GEE configuration -
+
+# The "lakeSR_targets" folder holds the centers (sent above if
+# `calculate_centers` is TRUE) and the GEE configuration (sent in the -b- group),
+# so it is needed whenever GEE is run and outputs are shared, even if the
+# centers are not re-calculated. It uses the GEE parent folder, so is only
+# defined when GEE is run.
+
+if (config::get(config = general_config)$run_GEE &&
+    config::get(config = general_config)$share_to_Drive) {
+
+  a_Calculate_Centers_list <- c(a_Calculate_Centers_list, list(
+
+    # check for drive folder if set to export
+    tar_target(
+      name = a_check_Drive_targets_folder,
+      command = {
+        b_check_Drive_parent_folder
+        tryCatch({
+          drive_auth(lakeSR_config$google_email)
+          folder_name = "lakeSR_targets"
+          if (b_yml_poi$parent_folder != "") {
+            path <- file.path("~",
+                              b_yml_poi$parent_folder,
+                              folder_name)
+          } else {
+            path <- folder_name
+          }
+          drive_ls(path, type = "folder")
+          return(path)
+        }, error = function(e) {
+          if (b_yml_poi$parent_folder != "") {
+            drive_mkdir(name = folder_name,
+                        path = b_yml_poi$parent_folder)
+          } else {
+            drive_mkdir(name = folder_name)
+          }
+          return(path)
+        })
+      },
+      packages = "googledrive",
+      cue = tar_cue("always"),
+      deploy = "main"
+    )
+
+  ))
+
 }

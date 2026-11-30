@@ -35,32 +35,20 @@ poi_config <- "b_pull_Landsat_SRST_poi/config_files/config_poi.yml"
 
 general_config <- "admin_update"
 
+# Check general configuration settings: -----------------------------------
+
+# checked when the pipeline is defined, so problems are caught before any
+# target runs (see src/check_lakeSR_config.R)
+check_lakeSR_config(config::get(config = general_config))
+
 # Create configuration targets:  ------------------------------------------
 
 config_list <- list(
-  
+
   # store general configuration file
   tar_target(
     name = lakeSR_config,
-    command = {
-      cfg <- config::get(config = general_config)
-      # do some simple configuration logic to make sure things will run without 
-      # issue
-      if (cfg$calculate_centers && !cfg$run_GEE) {
-        stop("To re-calculate centers for lakeSR, `run_GEE` configuration setting
-                in `config.yml` must be TRUE.")
-      }
-      if (cfg$run_GEE && !cfg$update_and_share) {
-        stop("To re-run GEE for lakeSR, `update_and_share` configuration setting
-                in `config.yml` must be TRUE.")
-      }
-      if (cfg$update_bookdown && !cfg$update_and_share) {
-        stop("To render the bookdown, `update_and_share`configuration setting
-                in `config.yml` must be TRUE in order generate necessary figures.")
-      }
-      # return the configuration settings
-      cfg
-    },
+    command = config::get(config = general_config),
     cue = tar_cue("always")
   )
   
