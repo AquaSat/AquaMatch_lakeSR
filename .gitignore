@@ -16,7 +16,7 @@ a_Calculate_Centers/nhd/*
 
 b_pull_Landsat_SRST_poi/mid/*
 b_pull_Landsat_SRST_poi/out/*
-b_pull_Landsat_SRST_poi/py/*
+b_pull_Landsat_SRST_poi/py/__pycache__/*
 #track drive ids in b group
 !b_pull_Landsat_SRST_poi/out/yml_drive_ids_v*.csv
 
