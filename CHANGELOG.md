@@ -8,7 +8,10 @@ repo's [GitHub releases](https://github.com/AquaSat/AquaMatch_lakeSR/releases).
 
 Entries are grouped by type of change, then by pipeline group (-a- locations,
 -b- GEE pull, -c- collation, -d- QA and export, -e- handoffs), followed by
-changes that apply to the whole pipeline and to the bookdown.
+changes that apply to the whole pipeline and to the bookdown. This update is 
+substantial from the previous release, as we used the identification of the
+aerosol masking bug identified in [Issue #66](https://github.com/AquaSat/AquaMatch_lakeSR/issues/66) 
+as an opportunity to fix other smaller issues throughout the workflow.
 
 ### Added
 
@@ -33,10 +36,10 @@ changes that apply to the whole pipeline and to the bookdown.
   on The National Map, which increases the number of waterbodies from 729,941
   to 1,102,446. All `nhd_id` values are now NHD permanent identifiers from the 
   HD Best Resolution, so the `nhd_source` column was removed.
-  - **All `lakeSR_id` values changed.** Within each HUC4, `lakeSR_id` is now
+  - **All `lakeSR_id` values changed from the previous release.** Within each HUC4, `lakeSR_id` is now
     assigned in order of NHD permanent identifier, so ids are reproducible from
     the source data. Ids from the 2025-02-12 locations do not refer to the same
-    waterbodies; use `nhd_id` to link between versions where possible.
+    waterbodies.
   - Waterbodies that cross HUC4 boundaries are kept once (previously 248
     NHDPlusV2 COMIDs appeared under two `lakeSR_id`s), assigned to the HUC4
     matching their reach code, otherwise the lowest HUC4.
@@ -46,8 +49,8 @@ changes that apply to the whole pipeline and to the bookdown.
     file's last-modified date and ETag. Downloads are checked against the
     manifest. In the Great Lakes, HUC4 0415 is replaced by 0416-0433 in the NHD
     Best Resolution HUC4s.
-  - Dropped `nhdplusTools` and `rmapshaper` as dependencies of the centers
-    targets; added `curl` and `xml2`.
+  - Dropped `nhdplusTools` and `rmapshaper` as 
+    dependencies of the centers targets; added `curl` and `xml2`.
 
 #### GEE pull (-b-)
 - **One GEE site export for all DSWE variants**
@@ -78,9 +81,6 @@ changes that apply to the whole pipeline and to the bookdown.
   change to the data. `bookdown/05-lakeSR_LS_C2_SRST.Rmd` now documents this
   and states that Aerosol band summaries are for diagnostic use only
   ([Maciel et al. 2023](https://doi.org/10.1002/lol2.10344)).
-- `run_GEE_per_pathrow.py`: corrected code comments and docstrings that did not
-  match the code (cloud mask values, algae threshold, `add_opac_mask` missions,
-  stale line numbers in the header). No change to the data.
 - `python/pySetup.R`: rewritten so a missing or empty `env/` is actually
   (re)built (the previous `tryCatch` install branches could never run).
   Updated to Python 3.12 and current `earthengine-api`/`pandas`/`numpy`/`pyyaml`
@@ -164,19 +164,7 @@ changes that apply to the whole pipeline and to the bookdown.
   (`sort_qa_Landsat_data(lakeSR_files = ...)`, filtering by the `huc2`
   column). Checked against the previous two steps for Landsat 4 and Landsat 9
   DSWE1: identical lakeSR files (including row order), byte-identical .csv
-  files, and identical drop figures. `stream_feather_chunks.R` is renamed
-  `stream_arrow_chunks.R` (`arrow_chunks()`, `chain_arrow_chunks()`).
-- **Collation and QA stream data instead of loading whole files**
-  (`c_collate_Landsat_data/src/collate_csvs_from_drive.R`,
-  `d_qa_filter_sort/src/`, `d_qa_filter_sort.R`): site CSVs are collated a
-  block of rows at a time (see above), and the -d- QA and sort steps read the
-  collated files and lakeSR files a chunk of rows at a time (new helpers in
-  `d_qa_filter_sort/src/stream_arrow_chunks.R`). For a 1 GB collated Landsat 7
-  chunk, peak memory for QA dropped from ~16 GB to ~4 GB. The sorted .csv
-  files are unchanged. The `lakeSR_*.feather` files are now written as part of
-  the QA step (see above) rather than from the sorted .csv files, so `huc2` is
-  text (`"01"`) rather than integer and rows are in collated file order rather
-  than grouped by HUC2.
+  files, and identical drop figures. 
 - **`prop_clouds` and `prop_hillShadow` are rounded to 4 decimals,
   `mean_hillShade` to 2 decimals, and `pCount_*` and `flag_*` columns are
   stored as integers** (`d_qa_filter_sort/src/qa_and_document_LS.R`):
@@ -184,18 +172,6 @@ changes that apply to the whole pipeline and to the bookdown.
   4 decimals keeps every distinct value; `mean_hillShade` is a mean of integer
   hillshade values (0-255) over the same pixels, so distinct means differ by at
   least ~0.02. All were previously unrounded.
-- **Metadata exports and sorted .csv files are saved in a folder for each QA
-  version** (`d_qa_filter_sort.R`,
-  `d_qa_filter_sort/src/sort_qa_Landsat_data.R`,
-  `d_qa_filter_sort/src/prep_LS_metadata_for_export.R`,
-  `e_calculate_handoffs/src/`, `bookdown/07-intermission_handoffs.Rmd`): files
-  are now written to `d_qa_filter_sort/sort/{qa_version}/` instead of
-  directly in `d_qa_filter_sort/sort/`, matching the lakeSR files in
-  `d_qa_filter_sort/out/{qa_version}/`, and the -e- group and the
-  bookdown read the metadata exports from there. File names are unchanged.
-  `sort_qa_Landsat_data()` has a new `out_dir` argument. Files from earlier
-  runs directly in `d_qa_filter_sort/sort/`, and the QA'd files in
-  `d_qa_filter_sort/qa/` (see above), are no longer read and can be deleted.
 - **Sorted .csv files are no longer sent to Drive and are only made in admin
   updates** (`d_qa_filter_sort.R`): the per-mission/HUC2 .csv files are
   written to `d_qa_filter_sort/sort/{qa_version}/` only when `share_to_Drive`

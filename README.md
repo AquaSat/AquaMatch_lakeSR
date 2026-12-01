@@ -39,7 +39,11 @@ Google Drive, or is skipped:
 | `share_to_Drive` | outputs of the groups that run are sent to Drive and their Drive ids are saved in this repository; -d- also creates the sorted .csv files for the EDI data release | nothing is sent to Drive (beyond the GEE exports) |
 | `update_bookdown` | -y- and -z- run | -y- and -z- are skipped |
 
-The -e- group always runs. Some combinations of configs are not allowed, and the pipeline
+The -e- group always runs. If every setting is FALSE (as in the 'default' 
+configuration), the pipeline only downloads the published lakeSR files and 
+recalculates the handoff coefficients; the 
+[AquaMatchr](https://github.com/AquaSat/AquaMatchr) package provides both, so 
+`run_targets.Rmd` points you there and asks whether to continue. Some combinations of configs are not allowed, and the pipeline
 stops with an explanation if they are used: `calculate_centers` requires 
 `run_GEE` (new centers change every `lakeSR_id`), and `run_GEE` and 
 `update_bookdown` each require `run_QA` (new GEE data must be QA'd locally, and

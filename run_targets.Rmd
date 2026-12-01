@@ -23,6 +23,10 @@ Anytime this workflow is run, you should start in a new R session, otherwise
 some of the {reticulate} settings may not function correctly, leading to error
 messages.
 
+**If you do not need to re-run any portion of this workflow, please refer to the
+[AquaMatchr](https://github.com/AquaSat/AquaMatchr) package for streamlined data
+access and functionality across the suite of AquaMatch data products.**
+
 ## Prerequsites
 
 There are a number of packages required for this workflow. First, we install the
@@ -79,7 +83,8 @@ lapply(packages, package_installer)
 There are two configuration files for the lakeSR workflow. One is a general
 configuration that controls the {targets} workflow (`config.yml`), the other is
 a configuration for the GEE pull
-(`b_pull_Landsat_SRST_poi/config_files/config_poi.yml`)
+(`b_pull_Landsat_SRST_poi/config_files/config_poi.yml`) which is only needed if
+a re-run of the Earth Engine pull is desired.
 
 ### General Workflow Configuration
 
@@ -105,8 +110,9 @@ for this workflow to run successfully. The GEE configuration file is located at
 `b_pull_Landsat_SRST_poi/config_files/config_poi.yml` and we also provide a
 blank config file with default settings at the path
 `b_pull_Landsat_SRST_poi/config_files/config.yml`. Comments are provided in
-these files as guidance. In order for {targets} to use an updated config file,
-you may need to change the file path on line 32 of the `_targets.R` script.
+these files as guidance. In order for {targets} to use an alternative from
+`.../config_poi.yml`, you will need to change the file path on line 32 of the
+`_targets.R` script to reflect the correct configuration.
 
 The GEE pull is computationally expensive, and its run time is limited by the
 Earth Engine compute (EECU) quota of the Google Cloud project in `ee_proj`: the
@@ -118,9 +124,10 @@ starting a run.
 
 This workflow requires authentication of your Google account in order to access
 Google Drive, irrelevant of whether you are running the Google Earth Engine
-section or not. Use the code chunk below to confirm authentication of the
-`google_email` listed in the general configuration file (as well as the GEE
-configuration file, if `run_GEE: TRUE` in the general configuration).
+section or saving files to your Google Drive folder. Use the code chunk below to
+confirm authentication of the `google_email` listed in the general configuration
+file (as well as the GEE configuration file, if `run_GEE: TRUE` in the general
+configuration).
 
 ```{r}
 library(googledrive)
@@ -220,27 +227,27 @@ computer:
 parallel::detectCores()
 ```
 
-And this code chunk will run the pipeline. Before the pipeline runs,
-`check_version_reuse()` checks whether any group that your configuration runs
-would write files under a version label that is already published (listed in
-the Drive id files in this repository): `centers_version` if
-`calculate_centers: TRUE`, the GEE `run_date` if `run_GEE: TRUE`, and
+And this code chunk will run the pipeline. Before the pipeline runs, we
+determine whether you config settings would be better served by the
+[AquaMatchr](#0) package functionality. Then, we check whether any group that
+your configuration runs would write files under a version label that is already
+published (listed in the Drive id files in this repository): `centers_version`
+if `calculate_centers: TRUE`, the GEE `run_date` if `run_GEE: TRUE`, and
 `qa_version` if `run_QA: TRUE`. If so, it lists them and asks whether to
-continue. With `share_to_Drive: TRUE`, continuing overwrites the published
-files on Google Drive; otherwise, your local files would have the published
-labels but contain different data. If this is not intentional, answer "no" and
-change the version(s) in the configuration files. The check uses the
-configuration settings, not which targets are out of date, so it asks even if
-the targets that would write the files are up to date. The pipeline only runs
-if no published label is reused or you answer "yes".
+continue. With `share_to_Drive: TRUE`, continuing overwrites the published files
+on Google Drive; otherwise, your local files would have the published labels but
+contain different data. If this is not intentional, answer "no" and change the
+version(s) in the configuration files. The check uses the configuration
+settings, not which targets are out of date, so it asks even if the targets that
+would write the files are up to date. The pipeline only runs if no published
+label is reused or you answer "yes".
 
 ```{r run_targets}
 library(targets)
+source("src/check_download_only.R")
 source("src/check_version_reuse.R")
 
-# for the purposes of this document, we comment out the following lines, as they may take a long time to run depending on configuration settings. Double check configuration before proceeding.
-
-# if (check_version_reuse()) tar_make()
+if (check_download_only() && check_version_reuse()) tar_make()
 ```
 
 ### Create a network diagram of the workflow.

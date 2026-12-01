@@ -36,15 +36,15 @@ default:
   # metadata exports are created. If FALSE, the previously-shared lakeSR files
   # and metadata exports with the `qa_version` below will be downloaded and used
   # in the pipeline. Must be TRUE if run_GEE or update_bookdown is TRUE.
-  run_QA: FALSE
+  run_QA: TRUE
 
   # yyyy-mm-dd of filtered/qa'd files to filter by if
   # run_QA is FALSE, otherwise, the NEW version date you are creating.
-  qa_version: "2026-10-29"
+  qa_version: "YYYY-MM-DD"
   
   # boolean, indication of whether the outputs of the groups that are run should
   # be sent to Google Drive and their Drive ids saved in the repository. This is
-  # intended for admin updates (ROSSyndicate) only: a full update stores ~385 GB
+  # intended for admin updates (ROSSyndicate) only: a full update stores ~400 GB
   # per version on Drive. See the README for storage requirements.
   share_to_Drive: FALSE
 
@@ -59,9 +59,9 @@ admin_update:
   # this setting will run the entire pipeline and will create publicly available 
   # files using the google_email account listed unless changed.
   google_email: "therossyndicate@gmail.com" 
-  calculate_centers: TRUE
+  calculate_centers: FALSE
   centers_version: "2026-10-20" 
-  run_GEE: TRUE 
+  run_GEE: FALSE
   parent_Drive_folder: "~/lakeSR_Landsat_C2_2026/"
   run_QA: TRUE
   share_to_Drive: TRUE
