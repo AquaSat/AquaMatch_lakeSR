@@ -208,13 +208,6 @@ as an opportunity to fix other smaller issues throughout the workflow.
   `a_Calculate_Centers/out/poi_flagged_drive_ids_v{centers_version}.csv` and
   `b_pull_Landsat_SRST_poi/out/yml_drive_ids_v{run_date}.csv` (GEE
   `run_date`; read using `collated_version` when `run_GEE` is FALSE).
-  Previously each admin update overwrote a single file, so the ids of earlier
-  versions were dropped. The existing centers id file is now
-  `poi_flagged_drive_ids_v2026-10-20.csv`; the GEE configuration id file for
-  the 2026-10-29 GEE run is created in the next admin update. `.gitignore`
-  now allows every version of the id files (the feather id file was only
-  allowed for v2025-06-04, under a misspelled path, so new versions would not
-  have been committed).
 - **Feather files are read and written with `read_ipc_file()` and
   `write_ipc_file()`** (`e_calculate_handoffs/src/`, `d_qa_filter_sort/src/`,
   `src/`, `bookdown/07-intermission_handoffs.Rmd`): `read_feather()` is
@@ -241,7 +234,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
 
 ### Removed
 - All release v2026-01-28 Drive ID files, as all files have been pulled from
-  Drive and archived on the ROSSyndicate SharePoint site.
+  Drive and files have been archived to the ROSSyndicate SharePoint site.
 
 ### Fixed
 
@@ -324,13 +317,6 @@ as an opportunity to fix other smaller issues throughout the workflow.
   `*_ir_glint` was undercounted). The DSWE1a water area for the diagnostic
   tallies is now defined from the algal thresholds directly (`water_1a`).
   DSWE1 and DSWE3 tallies were not affected, and no summarized data change.
-- **Chunked GEE pulls failed after the first 5,000 sites** (`csv_to_eeFeat` in
-  `b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`): a July 2025 change
-  switched row lookup from label-based to positional (`df.iloc`) but kept the
-  per-chunk index offsets, so any path-row with more than 5,000 locations (73
-  path-rows) raised an `IndexError` on its second chunk. `csv_to_eeFeat` now
-  iterates over every row of the chunk it is given, with no offsets. The
-  2025-02-12 GEE run predates this change and is not affected.
 - `run_GEE_per_pathrow.py`: the `cloud_filter` config setting is now honored;
   previously it was read but ignored, so the scene-level `CLOUD_COVER` filter
   always ran. The filter is now applied after the per-mission collections are
@@ -358,10 +344,10 @@ as an opportunity to fix other smaller issues throughout the workflow.
   and 5 for Landsat 9, but all optical data (`med_`, `mean_`, and `sd_` columns)
   were rounded to 3 decimals. This produced exactly 0 values for ~2-3% of
   Landsat 8/9 median Nir values in siteSR (versus <0.1% for Landsat 5/7), which
-  breaks ratio-based band math. Optical data are now rounded to 3 decimals for
-  Landsat 4/5/7 (8-bit TM/ETM+) and 4 decimals for Landsat 8/9 (12-bit OLI,
-  14-bit OLI-2; the same precision is used for both because they are analyzed
-  together). Thermal data remain rounded to 2 decimals for all missions, which
+  breaks ratio-based band math. Optical data are now rounded as the bookdown
+  described: 3 decimals for Landsat 4/5/7 (8-bit TM/ETM+), 4 decimals for
+  Landsat 8 (12-bit OLI), and 5 decimals for Landsat 9 (14-bit OLI-2).
+  Thermal data remain rounded to 2 decimals for all missions, which
   overestimates the precision of Landsat 4/5/7 thermal data (8-bit; documented
   in the bookdown, along with a note on the resampling of thermal data to
   30 m). Rounding is now done before the NIR/SWIR threshold filter, so the
@@ -369,7 +355,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   median at 0.0996, for example, passed the filter and were published as 0.1).
   The rounding reflects radiometric resolution only, not the accuracy of the
   SR product. Landsat 8/9 optical values differ at the fourth decimal from
-  previous releases. `bookdown/04-Landsat_C2_SRST.Rmd` and
+  previous releases, and Landsat 9 values carry a fifth decimal. `bookdown/04-Landsat_C2_SRST.Rmd` and
   `06-post_hoc_qa.Rmd` document the rounding and the usable range of the
   Collection 2 integer counts.
 - **Exported metadata was not filtered for image quality**

@@ -782,23 +782,13 @@ def maximum_no_of_tasks(MaxNActive, waitingPeriod):
 ##---- IMPORT CONFIG VARIABLES          ----##
 ##############################################
 
-# Optional overrides, set as environment variables. These do not change the
-# config file, so they do not invalidate any {targets}. Python reads the
-# environment when it starts, so from R either use Sys.setenv() before Python is
-# initialized (i.e. before python/pySetup.R), or set them in Python directly
-# (e.g. reticulate::import("os")$environ$`__setitem__`(name, value)):
-#   LAKESR_EE_PROJ: ee project to run the tasks from, in place of ee_proj in the
-#     config (e.g. when the configured project has used its EECU quota)
-#   LAKESR_YML_CSV: formatted yml file, in place of b_pull_Landsat_SRST_poi/mid/yml.csv
-#   LAKESR_PATHROW_FILE: current path-row file, in place of
-#     b_pull_Landsat_SRST_poi/out/current_pathrow.txt
-yml_fn = os.environ.get("LAKESR_YML_CSV") or "b_pull_Landsat_SRST_poi/mid/yml.csv"
-pathrow_fn = os.environ.get("LAKESR_PATHROW_FILE") or "b_pull_Landsat_SRST_poi/out/current_pathrow.txt"
+yml_fn = "b_pull_Landsat_SRST_poi/mid/yml.csv"
+pathrow_fn = "b_pull_Landsat_SRST_poi/out/current_pathrow.txt"
 
 # get locations and yml from data folder
 yml = read_csv(yml_fn)
 
-eeproj = os.environ.get("LAKESR_EE_PROJ") or yml["ee_proj"][0]
+eeproj = yml["ee_proj"][0]
 #initialize GEE
 ee.Initialize(project = eeproj)
 

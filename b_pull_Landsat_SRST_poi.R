@@ -86,7 +86,7 @@ if (config::get(config = general_config)$run_GEE) {
                            "_v",
                            b_yml_poi$run_date)
           }
-          drive_ls(path)
+          drive_get(path)
         }, error = function(e) {
           drive_mkdir(path)
         })
@@ -192,43 +192,56 @@ if (config::get(config = general_config)$run_GEE) {
       },
       packages = "reticulate",
       deployment = "main"
-    ),
-    
-    # save the yml file for posterity/for users who aren't running the pull
-    tar_target(
-      name = b_send_yml_to_drive,
-      command = export_single_target(
-        target = b_yml_poi, 
-        drive_path = a_check_Drive_targets_folder,
-        google_email = lakeSR_config$google_email,
-        date_stamp = b_yml_poi$run_date),
-      packages = c("tidyverse", "googledrive")
-    ), 
-    
-    # get drive_ids, store
-    tar_target(
-      name = b_save_yml_Drive_info,
-      command = {
-        drive_ids <- b_send_yml_to_drive %>% 
-          select(name, id)
-        write_csv(drive_ids,
-                  "b_pull_Landsat_SRST_poi/out/yml_drive_ids.csv")
-        drive_ids
-      },
-      packages = c("tidyverse", "googledrive")
     )
     
   )
   
+  # Admin updates only: send the GEE configuration to Drive -------------------
+  
+  if (config::get(config = general_config)$share_to_Drive) {
+    
+    b_pull_Landsat_SRST_poi_list <- c(b_pull_Landsat_SRST_poi_list, list(
+      
+      # save the yml file for posterity/for users who aren't running the pull
+      tar_target(
+        name = b_send_yml_to_drive,
+        command = export_single_target(
+          target = b_yml_poi, 
+          drive_path = a_check_Drive_targets_folder,
+          google_email = lakeSR_config$google_email,
+          date_stamp = b_yml_poi$run_date),
+        packages = c("tidyverse", "googledrive")
+      ), 
+    
+      # get drive_ids, store
+      tar_target(
+        name = b_save_yml_Drive_info,
+        command = {
+          drive_ids <- b_send_yml_to_drive %>% 
+            select(name, id)
+          write_csv(drive_ids,
+                    paste0("b_pull_Landsat_SRST_poi/out/yml_drive_ids_v",
+                           b_yml_poi$run_date, ".csv"))
+          drive_ids
+        },
+        packages = c("tidyverse", "googledrive")
+      )
+      
+    ))
+    
+  }
+  
 } else {
   
-  # if the run is not set up to run GEE, just load the current b_yml_poi
+  # if the run is not set up to run GEE, just load the b_yml_poi for the GEE 
+  # run date in `collated_version`
   
   b_pull_Landsat_SRST_poi_list <- list(
     
     tar_file_read(
       name = b_save_yml_Drive_info,
-      command = "b_pull_Landsat_SRST_poi/out/yml_drive_ids.csv",
+      command = paste0("b_pull_Landsat_SRST_poi/out/yml_drive_ids_v",
+                       lakeSR_config$collated_version, ".csv"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
