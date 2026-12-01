@@ -87,7 +87,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   (versions pinned in `py_versions`); dropped the unused `pyreadr`.
 
 #### Collation (-c-)
-- **The raw GEE files are downloaded, split, and collated one at a time**
+- **The raw GEE files are downloaded, split, and collated one at a time to reduce local storage requirements**
   (`c_collate_Landsat_data.R`,
   `c_collate_Landsat_data/src/collate_csvs_from_drive.R`): the
   `c_download_files`, `c_split_combined_files`, and `c_data_segments` targets
@@ -112,16 +112,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   columns, types, and values (and row order, for the metadata; row order
   within the site files may differ from earlier versions). `c_collated_files`
   now lists the files returned by the collation targets.
-- **Combined site files are split by DSWE variant during collation**
-  (`collate_sites_from_drive()` in
-  `c_collate_Landsat_data/src/collate_csvs_from_drive.R`): for each DSWE
-  variant, the shared columns and the variant's columns (without the
-  `DSWE1a__` prefix) are kept, in export order, and site-scenes without a
-  summary for the variant are dropped, in the format of the previous
-  per-variant exports. The `source` column holds the name of the per-variant
-  file (`..._SRST_DSWE1_...csv`, `..._SRST_DSWE1a_...csv`), and values are
-  read by the same Arrow .csv reader as before.
-- **The collated files are Parquet files** (`c_collate_Landsat_data.R`,
+- **The collated files are now Parquet files to reduce file size and increase computational efficiency** (`c_collate_Landsat_data.R`,
   `c_collate_Landsat_data/src/collate_csvs_from_drive.R`, `d_qa_filter_sort.R`,
   `d_qa_filter_sort/src/`, `src/read_arrow_file.R`): the collated files (-c-)
   are now zstd-compressed Parquet files, locally and on Drive, written in
@@ -142,17 +133,9 @@ as an opportunity to fix other smaller issues throughout the workflow.
   `d_send_feather_files_to_Drive`, `d_save_feather_drive_info`, and
   `d_retrieve_feather_files`); their Drive folder and id file names are
   unchanged.
-- **Collated files are only downloaded when the QA steps are run locally**
-  (`c_collate_Landsat_data.R`): with `run_GEE: FALSE`, the -c- group
-  previously downloaded the collated files for `collated_version` (106 GB for
-  v2026-10-29) in every configuration, although only the -d- QA steps use
-  them. They are now downloaded only if `run_QA` is TRUE, so the `default`
-  configuration needs ~30 GB of local storage instead of ~135 GB.
-  `c_dswe_types` is still defined in every configuration (it is used by the
-  -d- and -e- groups).
 
 #### QA and export (-d-)
-- **QA'd data are written straight into the lakeSR files**
+- **QA'd data are written straight into the lakeSR files to reduce storage requirements and to increase computational efficiency**
   (`d_qa_filter_sort.R`, `d_qa_filter_sort/src/`, `z_render_bookdown.R`):
   `qa_and_document_LS()` now streams the QA'd data through
   `format_qa_chunk()` into the lakeSR feather file for each mission and DSWE
@@ -172,17 +155,13 @@ as an opportunity to fix other smaller issues throughout the workflow.
   4 decimals keeps every distinct value; `mean_hillShade` is a mean of integer
   hillshade values (0-255) over the same pixels, so distinct means differ by at
   least ~0.02. All were previously unrounded.
-- **Sorted .csv files are no longer sent to Drive and are only made in admin
+- **Sorted .csv files for EDI publication are no longer sent to Drive and are only made in admin
   updates** (`d_qa_filter_sort.R`): the per-mission/HUC2 .csv files are
   written to `d_qa_filter_sort/sort/{qa_version}/` only when `share_to_Drive`
   is TRUE (they are archived in the EDI data release), and only the
   `lakeSR_*.feather` files and the scene-level metadata exports go to Drive.
   This removes ~78 GB per QA version from Drive and from non-admin local
-  disks. The metadata exports now have their own Drive folder
-  (`QA_metadata_v{qa_version}`) and id file
-  (`d_qa_filter_sort/out/Landsat_metadata_export_drive_ids_v{qa_version}.csv`;
-  the 2025-06-04 file was made from the metadata rows of the existing sorted
-  id file). With `run_QA: FALSE`, only the metadata exports and the feather
+  disks. With `run_QA: FALSE`, only the metadata exports and the feather
   files are downloaded (previously the sorted .csv files were downloaded too,
   but nothing used them).
 
@@ -217,12 +196,6 @@ as an opportunity to fix other smaller issues throughout the workflow.
   an explanation if `update_and_share` is still in `config.yml`. The README
   documents the settings, hardware, and Google Drive and local storage needed
   for common uses of the pipeline.
-- **The centers and GEE configuration Drive id files are named by version**
-  (`a_Calculate_Centers.R`, `b_pull_Landsat_SRST_poi.R`): like the -c- and
-  -d- id files, they are now
-  `a_Calculate_Centers/out/poi_flagged_drive_ids_v{centers_version}.csv` and
-  `b_pull_Landsat_SRST_poi/out/yml_drive_ids_v{run_date}.csv` (GEE
-  `run_date`; read using `collated_version` when `run_GEE` is FALSE).
 - **Feather files are read and written with `read_ipc_file()` and
   `write_ipc_file()`** (`e_calculate_handoffs/src/`, `d_qa_filter_sort/src/`,
   `src/`, `bookdown/07-intermission_handoffs.Rmd`): `read_feather()` is
@@ -254,7 +227,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
 ### Fixed
 
 #### Locations (-a-)
-- **Distance to shore and shoreline flags were wrong for Alaska and Hawaii**
+- **Distance to shore and shoreline flags calculations for Alaska and Hawaii**
   (`a_Calculate_Centers/src/calculate_bestres_centers.R`): the UTM EPSG code
   was built as `paste0("EPSG:326", zone)`, so UTM zones 1-9 (all of Alaska and
   Hawaii) were projected to EPSG:3261-3269, which are not UTM zones. POI
@@ -271,7 +244,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
     and Hawaii path-rows the site buffer was drawn in the wrong CRS when
     checking whether it was fully within the path-row. This is now fixed (e.g.
     path-row 056019 gains one site).
-- **POI ignored islands and could join polygon parts** (new
+- **POI calculation no longer ignores islands or join polygon parts** (new
   `a_Calculate_Centers/src/calculate_poi.R`): all rings of a polygon were
   passed to `polylabelr::poi()` as a single ring, so island shorelines were
   not counted as shore, and multi-part polygons were joined into one shape.
@@ -281,7 +254,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   otherwise; no waterbodies in the 2026-10-20 locations needed the fallback).
 
 #### GEE pull (-b-)
-- **Landsat 8/9 aerosol mask was inverted** (`b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`,
+- **Landsat 8/9 aerosol mask no longer inverted** (`b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`,
   AquaSat/AquaMatch_siteSR#47, #66): `add_sr_aero_mask` returns 1 for
   climatology/low aerosol, but the `ref_pull_89_*` functions took `.eq(0)` of
   it, so medium/high-aerosol pixels were *kept* and climatology/low pixels
@@ -289,14 +262,14 @@ as an opportunity to fix other smaller issues throughout the workflow.
   medium/high-aerosol pixels are masked as documented. `pCount_high_aero`
   was inverted in the same way and now counts medium/high-aerosol pixels.
   All Landsat 8/9 summaries in previous releases are affected.
-- **`prop_hillShadow` was inverted** (`b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`):
+- **`prop_hillShadow` no longer inverted** (`b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`):
   it was the mean of the `ee.Terrain.hillShadow` band (1 = illuminated), so it
   reported the proportion of the buffer that was *illuminated*, not shaded as
   documented. The band is now inverted before the reduction, so
   `prop_hillShadow` is the proportion of the buffer shaded by terrain. Values
   in previous releases equal 1 minus the documented value. This is a diagnostic
   tally only; masking of summarized pixels was not affected.
-- **Hillshadow missed terrain shadows at low sun angles**
+- **Hillshadow now includes terrain shadows at low sun angles**
   (`calc_hill_shadows` in `b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py`):
   `ee.Terrain.hillShadow` was run with a neighborhood size of 30 pixels (~900 m
   at the 30 m reduction scale), which is shorter than the shadows cast by tall
@@ -311,7 +284,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   hillshadow mask, are expected to change mostly at low sun in high-relief
   areas. Some dependence on how GEE splits the request remains (up to ~0.15
   in `prop_hillShadow` for a few sites per scene) at any neighborhood size.
-- **`pCount_unreal_val` and `pCount_sun_glint` were always 0** (#58;
+- **`pCount_unreal_val` and `pCount_sun_glint` are no longer 0** (#58;
   `run_GEE_per_pathrow.py`): `add_realistic_mask` and `add_sun_glint_mask`
   applied `selfMask()`, so failing pixels were masked rather than 0 and could
   never be counted. `selfMask()` was removed (masking of summarized pixels is
@@ -319,13 +292,12 @@ as an opportunity to fix other smaller issues throughout the workflow.
   each product (DSWE1, DSWE1a, DSWE3) after the hillshade, cloud and
   opacity/aerosol masks. Both columns are documented in the bookdown
   diagnostic columns section.
-- **`pCount_high_opac`, `pCount_high_aero` and `pCount_ir_glint` counted the
-  whole buffer** (`run_GEE_per_pathrow.py`): for consistency with the other
+- **`pCount_high_opac`, `pCount_high_aero` and `pCount_ir_glint` limited to DSWE water area** (`run_GEE_per_pathrow.py`): for consistency with the other
   mask tallies, they are now restricted to the DSWE water area for each product
   after the hillshade and cloud masks (`pCount_ir_glint` also after the
   opacity/aerosol mask), and are documented in the bookdown diagnostic columns
   section. Values are not comparable to previous releases.
-- **DSWE1a per-band `*_thresh` and `*_glint` tallies were always 0** (#57;
+- **DSWE1a per-band `*_thresh` and `*_glint` tallies are no longer 0** (#57;
   `ref_pull_457_DSWE1a`, `ref_pull_89_DSWE1a`): these tallies were restricted
   to `d.eq(1).Or(alg.eq(1))`, but `alg` has the realistic value and sun glint
   masks applied, so pixels below -0.01 or at/above 0.2 were always hidden (and
@@ -373,7 +345,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   previous releases, and Landsat 9 values carry a fifth decimal. `bookdown/04-Landsat_C2_SRST.Rmd` and
   `06-post_hoc_qa.Rmd` document the rounding and the usable range of the
   Collection 2 integer counts.
-- **Exported metadata was not filtered for image quality**
+- **Exported metadata is now filtered for image quality**
   (`d_qa_filter_sort/src/prep_LS_metadata_for_export.R`): the filter
   `data[image_qual_name >= 8]` compared the column name (text) to 8 and its
   result was not saved, so scenes with image quality < 8 were included in the
@@ -382,7 +354,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   already filtered for image quality in the QA step.
 
 #### Handoffs (-e-)
-- **Roy intermission handoff calculation** (`e_calculate_handoffs/src/get_matches.R`,
+- **Roy intermission handoff calculation fixes** (`e_calculate_handoffs/src/get_matches.R`,
   `calculate_roy_handoff.R`): matched early/late-mission records shared
   unprefixed column names (`date`, `sat_id`, `source`, `prop_clouds`,
   `flag_temp_min/max`, `mission`) after the join, so filters and the
@@ -395,8 +367,7 @@ as an opportunity to fix other smaller issues throughout the workflow.
   calculation. This impacted 42 lines of the handoff csv file.
   - All DSWE1 Roy handoff coefficients and diagnostic figures were
     recalculated as a result; values differ from the previous release.
-- **Gardner handoff quantiles used each mission's full record, not the
-  overlap period** (`e_calculate_handoffs/src/get_quantile_values.R`): the
+- **Gardner handoff quantiles fixes** (`e_calculate_handoffs/src/get_quantile_values.R`): the
   date filter was never applied, so the quantiles (and the minimum years of
   data required per site) used every date in each mission's lakeSR file. For
   example, the Landsat 7 quantiles for the Landsat 7/8 handoff used 13.7
@@ -405,26 +376,9 @@ as an opportunity to fix other smaller issues throughout the workflow.
   cover or the temperature min/max flags; they now use the same filters as
   the optical bands.
   - This affects all Gardner handoff coefficients and diagnostic figures.
-- **The -e- match and quantile targets could start before the metadata
-  exports were written or downloaded** (`e_calculate_handoffs.R`):
-  `get_matches()` and `get_quantile_values()` read the metadata exports by
-  file path, but the targets did not depend on `d_Landsat_metadata_formatted`,
-  so they could fail (or use an older copy of the file) and did not re-run
-  when the exports changed. They now depend on it.
-- **The handoff table could be named with the wrong GEE version**
-  (`e_calculate_handoffs.R`, `z_render_bookdown.R`): the
-  `lakeSR_collated_handoffs_GEEv{...}_QAv{...}.csv` file name (and the
-  bookdown's `locs_run_date` parameter) used `collated_version` even when GEE
-  was re-run, so the name only matched the data if `collated_version` was set
-  to the new GEE `run_date`. They now use `d_gee_version_identifier`, which is
-  the GEE `run_date` when `run_GEE` is TRUE and `collated_version` otherwise.
 
-#### Whole pipeline
-- **Re-running GEE and sharing outputs without re-calculating centers
-  failed** (`a_Calculate_Centers.R`): the GEE configuration is sent to the
-  Drive folder checked in `a_check_Drive_targets_folder`, but that target was
-  only defined when `calculate_centers` was TRUE. It is now defined whenever
-  `run_GEE` and `share_to_Drive` are both TRUE (its command is unchanged).
+
+
 
 ## [v2026-01-28] - 2026-01-28
 "Finalized lakeSR codebase for publication." Minor changes not reflected in
@@ -432,8 +386,12 @@ the previous release: supervisor/USGS readthrough edits across bookdown
 chapters 1-8, a reference update (closes #60), and small bookdown rendering
 consistency fixes.
 
+
+
 ## [v2026-01-16] - 2026-01-16
 "Updated lakeSR codebase for initial USGS release."
+
+
 
 ## [v2025-03-20] - 2025-03-20
 "Pre-USGS review release." Version release for USGS review, March 2025.
