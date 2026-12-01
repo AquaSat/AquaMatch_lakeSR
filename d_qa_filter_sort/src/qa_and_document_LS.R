@@ -2,9 +2,11 @@
 #' 
 #' @description
 #' The qa_and_document_LS function performs quality assurance (QA) filtering on 
-#' Landsat data files based on specified thresholds. It processes a set of input 
-#' files, applies multiple filtering criteria, saves the filtered data, and 
-#' optionally generates a summary of dropped records with a visualization.
+#' Landsat data files based on specified thresholds. It processes the collated
+#' files for a mission and DSWE setting, applies multiple filtering criteria,
+#' formats the data for export (`format_qa_chunk()`, see
+#' sort_qa_Landsat_data.R), saves the result as a single lakeSR feather file,
+#' and optionally generates a summary of dropped records with a visualization.
 #'
 #' @param mission_info data.frame/tibble/data.table containing the columns 'mission_id'
 #' (e.g. 'LT05') and 'mission_names' (e.g. 'Landsat 5'). 
@@ -13,7 +15,8 @@
 #' @param metadata_files vector of file paths to the metadata files associated 
 #' with the Landsat stack
 #' @param collated_files vector of file paths to the collated Landsat data files 
-#' to be processed. Assumed to be arrow::feather() files. 
+#' to be processed: Parquet files, or feather files for versions published 
+#' before v2026-10-29.
 #' @param min_no_pixels Minimum number of pixels contributing to the summary 
 #' statistics in the pCount_*dswe* column required for a record to be retained. 
 #' @param thermal_threshold Minimum acceptable value for the median surface 
@@ -26,12 +29,15 @@
 #' records and save it as a plot. Default: TRUE
 #' @param qa_identifier date string formatted yyyy-mm-dd used to version the 
 #' qa process. This is set in the general configuration yaml under `qa_version`
-#' @param out_path Directory where filtered files should be saved. Will be 
-#' created if it doesn't exist. Default: `d_qa_filter_sort/qa/`
+#' @param out_dir Directory where the lakeSR file should be saved. Will be
+#' created if it doesn't exist. In the pipeline, this is a folder for the QA 
+#' version (`d_qa_filter_sort/out/{qa_version}/`).
 #' 
-#' @returns None. Silently saves figures displaying dropped observations if 
-#' `document_drops = TRUE` in `d_qa_filter_sort/out`. Silently saves filtered 
-#' (QA) files to `out_path`.
+#' @returns The file path of the lakeSR file (e.g. 
+#' `lakeSR_Landsat5_DSWE1_{qa_identifier}.feather`), or NULL with a warning if
+#' there are no collated files for the mission and DSWE setting. Silently saves 
+#' figures displaying dropped observations if `document_drops = TRUE` in 
+#' `d_qa_filter_sort/out`.
 #' 
 qa_and_document_LS <- function(mission_info,
                                dswe, 
@@ -43,7 +49,7 @@ qa_and_document_LS <- function(mission_info,
                                ir_threshold = 0.1,
                                document_drops = TRUE,
                                qa_identifier,
-                               out_path = "d_qa_filter_sort/qa/") {
+                               out_dir) {
   
   # check DSWE arguments:
   if (!dswe %in% c("DSWE1", "DSWE1a", "DSWE3")) {
@@ -52,18 +58,20 @@ qa_and_document_LS <- function(mission_info,
          call. = TRUE)
   }
   
-  # make sure specified out_path exists
-  if (!dir.exists(out_path)) {
-    dir.create(out_path, recursive = TRUE)
+  # make sure specified out_dir exists
+  if (!dir.exists(out_dir)) {
+    dir.create(out_dir, recursive = TRUE)
   }
   
   # filter collated files list to those with specified mission/dswe files 
+  # (sorted, so rows are always in the same order)
   mission_files <- collated_files %>% 
     .[grepl(mission_info$mission_id, .)] %>% 
-    .[grepl(paste0("_", dswe, "_"), .)]
+    .[grepl(paste0("_", dswe, "_"), .)] %>% 
+    sort()
   
   # make sure there are files that exist with those filters
-  if (length(mission_files > 0)) {
+  if (length(mission_files) > 0) {
     
     # read in appropriate metadata for filtering
     metadata_fn <- metadata_files %>% 
@@ -74,105 +82,125 @@ qa_and_document_LS <- function(mission_info,
     } else {
       "IMAGE_QUALITY_OLI"
     }
-    metadata <- read_feather(metadata_fn) %>% 
-      select(c(`system:index`, all_of(image_qual_name)))
-    names(metadata) <- c("sat_id", "image_qual")
+    # only the scene id and image quality are needed from the metadata. Keep 
+    # the scene ids with image quality >= 8; filtering sites to these ids is 
+    # the same as joining image quality and filtering for >= 8.
+    metadata <- read_arrow_file(metadata_fn, 
+                             col_select = c("system:index", all_of(image_qual_name)))
+    setDT(metadata)
+    setnames(metadata, c("sat_id", "image_qual"))
+    good_sat_ids <- unique(metadata[image_qual >= 8, sat_id])
+    rm(metadata)
     
     # store pcount column name via dswe designation
-    pCount_column <- sym(paste0("pCount_", tolower(dswe)))
+    pCount_column <- paste0("pCount_", tolower(dswe))
+    
+    # decimal places for optical data, set by radiometric resolution: 3 for the 
+    # 8-bit TM/ETM+ sensors (Landsat 4, 5, 7), 4 for the 12-bit OLI sensor 
+    # (Landsat 8), and 5 for the 14-bit OLI-2 sensor (Landsat 9)
+    optical_digits <- switch(mission_info$mission_id, LC09 = 5, LC08 = 4, 3)
     
     
-    # map qa process across designated files ----------------------------------
+    # stream the qa process across designated files ---------------------------
     
-    # step through QA thresholds per file, track dropped rows
-    row_df <- map(mission_files, 
-                  \(fp) {
-                    
-                    data <- read_feather(fp) 
-                    setDT(data)
-                    data[, sat_id := stri_replace_last_regex(`system:index`, "_\\d{4}_\\d+$", "")]
-                    
-                    all_data <- nrow(data)
-                    # note, this workflow iteratively overwrites the 'data' 
-                    # object to save memory.
-                    
-                    data <- data %>% 
-                      left_join(., metadata) %>% 
-                      filter(image_qual >= 8)
-                    image_qual <- nrow(data)
-                    data <- data %>% select(-image_qual)
-                    
-                    # filter for at least 8 pixels
-                    data <- data %>% 
-                      filter({{pCount_column}} >= min_no_pix)
-                    valid_thresh <- nrow(data)
-                    
-                    # filter for nir/swir thresholds
-                    data <- data %>% 
-                      filter(med_Nir < ir_threshold | (med_Swir1 < ir_threshold & med_Swir2 < ir_threshold))
-                    ir_glint_thresh <- nrow(data)
-                    
-                    # flag thermal < 273.15 (below freezing), recode only temp
-                    ## flag_temp_min: 0 = valid data, 1 = no data available, 
-                    ##                2 = recoded for below temp threshold
-                    data <- data %>% 
-                      mutate(flag_temp_min = case_when(is.na(med_SurfaceTemp) ~ 1,
-                                                       med_SurfaceTemp < thermal_threshold ~ 2,
-                                                       .default = 0))
-                    
-                    # flag thermal > 313.15 (above 40 deg C), recode only temp
-                    ## flag_temp_max: 0 = valid data, 1 = no data available, 
-                    ##                2 = recoded for above temp threshold
-                    data <- data %>% 
-                      mutate(flag_temp_max = case_when(is.na(med_SurfaceTemp) ~ 1,
-                                                       med_SurfaceTemp > thermal_maximum ~ 2,
-                                                       .default = 0))
-                    
-                    # recode temp data based on flags
-                    # columns to modify
-                    cols <- grep("surfacetemp", names(data), ignore.case = TRUE, value = TRUE)
-                    # in-place update
-                    data[(flag_temp_min == 2 | flag_temp_max == 2), (cols) := NA]
-                    
-                    # round to sig digits for optical and thermal
-                    cols_to_round <- names(data) %>% 
-                      .[startsWith(., "med") | startsWith(., "mean") | startsWith(., "sd")] %>% 
-                      .[!grepl("SurfaceTemp", .)]
-                    data[, (cols_to_round) := round(.SD, 3), .SDcols = cols_to_round]
-                    thermal_cols <- names(data) %>% 
-                      .[grepl("SurfaceTemp", .)]
-                    data[, (thermal_cols) := round(.SD, 2), .SDcols = thermal_cols]
-                    
-                    # make a new file name using fp from mission_files
-                    out_fn <- last(unlist(str_split(fp, '/')))
-                    out_fn <- str_replace(out_fn, 
-                                          ".feather",
-                                          paste0("_filtered_", 
-                                                 qa_identifier, 
-                                                 ".feather"))
-                    
-                    write_feather(data, 
-                                  file.path(out_path, out_fn),
-                                  compression = "lz4")
-                    
-                    # return row summary of filtered data
-                    tibble(all_data = all_data,
-                           image_qual = image_qual,
-                           valid_thresh = valid_thresh,
-                           ir_glint_thresh = ir_glint_thresh) %>% 
-                      pivot_longer(cols = all_data:ir_glint_thresh) 
-                    
-                  })
+    # The files are streamed through the QA steps and formatted for export a
+    # chunk of rows at a time (see stream_arrow_chunks.R) so that memory use
+    # does not grow with file size, and written to a single lakeSR file. Every
+    # QA step acts row by row, so this gives the same result as processing the
+    # whole file at once. Dropped rows are tallied per chunk.
+    counts <- c(all_data = 0, image_qual = 0, 
+                valid_thresh = 0, ir_glint_thresh = 0)
+
+    qa_chunk <- function(tbl, fp) {
+
+      data <- as.data.frame(tbl)
+      setDT(data)
+      data[, sat_id := stri_replace_last_regex(`system:index`, "_\\d{4}_\\d+$", "")]
+      counts["all_data"] <<- counts["all_data"] + nrow(data)
+
+      # filter for image quality >= 8
+      data <- data[sat_id %chin% good_sat_ids]
+      counts["image_qual"] <<- counts["image_qual"] + nrow(data)
+
+      # filter for at least 8 pixels
+      data <- data[get(pCount_column) >= min_no_pix]
+      counts["valid_thresh"] <<- counts["valid_thresh"] + nrow(data)
+
+      # round optical data to the precision of the sensor's radiometric 
+      # resolution (see optical_digits). This is done before the 
+      # nir/swir filter so that the filter acts on the values that are 
+      # published, and users do not see values that break the rule 
+      # because of rounding
+      cols_to_round <- names(data) %>% 
+        .[startsWith(., "med") | startsWith(., "mean") | startsWith(., "sd")] %>% 
+        .[!grepl("SurfaceTemp", .)]
+      data[, (cols_to_round) := round(.SD, optical_digits), .SDcols = cols_to_round]
+
+      # filter for nir/swir thresholds
+      data <- data[med_Nir < ir_threshold | (med_Swir1 < ir_threshold & med_Swir2 < ir_threshold)]
+      counts["ir_glint_thresh"] <<- counts["ir_glint_thresh"] + nrow(data)
+
+      # flag thermal < 273.15 (below freezing), recode only temp
+      ## flag_temp_min: 0 = valid data, 1 = no data available, 
+      ##                2 = recoded for below temp threshold
+      data[, flag_temp_min := fifelse(is.na(med_SurfaceTemp), 1, 
+                                      fifelse(med_SurfaceTemp < thermal_threshold, 2, 0))]
+
+      # flag thermal > 313.15 (above 40 deg C), recode only temp
+      ## flag_temp_max: 0 = valid data, 1 = no data available, 
+      ##                2 = recoded for above temp threshold
+      data[, flag_temp_max := fifelse(is.na(med_SurfaceTemp), 1, 
+                                      fifelse(med_SurfaceTemp > thermal_maximum, 2, 0))]
+
+      # recode temp data based on flags
+      # columns to modify
+      cols <- grep("surfacetemp", names(data), ignore.case = TRUE, value = TRUE)
+      # in-place update
+      data[(flag_temp_min == 2 | flag_temp_max == 2), (cols) := NA]
+
+      # round thermal data to 2 decimals
+      thermal_cols <- names(data) %>% 
+        .[grepl("SurfaceTemp", .)]
+      data[, (thermal_cols) := round(.SD, 2), .SDcols = thermal_cols]
+
+      # round proportions (prop_clouds, prop_hillShadow) to 4
+      # decimals. These describe fewer than ~60 pixels, so the
+      # smallest non-zero value is ~0.02 and 4 decimals is
+      # more than enough
+      prop_cols <- names(data) %>%
+        .[startsWith(., "prop_")]
+      data[, (prop_cols) := round(.SD, 4), .SDcols = prop_cols]
+
+      # round mean_hillShade to 2 decimals. It is a mean of
+      # integer hillshade values (0-255) over fewer than ~60
+      # pixels, so distinct means differ by at least ~0.02
+      data[, mean_hillShade := round(mean_hillShade, 2)]
+
+      # pixel counts and flags are whole numbers, store them as
+      # integers (they are read in from the csvs as numeric)
+      int_cols <- names(data) %>%
+        .[startsWith(., "pCount_") | startsWith(., "flag_")]
+      data[, (int_cols) := lapply(.SD, as.integer), .SDcols = int_cols]
+
+      data
+    }
+    
+    out_fp <- file.path(out_dir,
+                        paste0("lakeSR_",
+                               str_replace(mission_info$mission_names, " ", ""),
+                               "_", dswe, "_",
+                               qa_identifier, ".feather"))
+    
+    stream_chunks_to_feather(chain_arrow_chunks(mission_files, 
+                                                \(tbl, fp) format_qa_chunk(qa_chunk(tbl, fp), fp)),
+                             out_fp)
     
     
     # make/save row drop summary ----------------------------------------------
     
     if (document_drops) {
-      # collate row_summary from list
-      row_summary <- row_df %>% 
-        bind_rows() %>% 
-        summarize(value = sum(value),
-                  .by = name)
+      # row summary of filtered data
+      row_summary <- tibble(name = names(counts), value = unname(counts))
       
       drop_reason <- tibble(all_data = "unfiltered Landsat data",
                             image_qual = "filtered for optical image quality >= 8",
@@ -217,7 +245,7 @@ qa_and_document_LS <- function(mission_info,
              dpi = 300, width = 6, height = 3, units = "in")
     }
     
-    return(NULL)
+    return(out_fp)
     
   } else {
     
@@ -225,6 +253,7 @@ qa_and_document_LS <- function(mission_info,
                     mission_info$mission_id, 
                     dswe), 
             call. = TRUE)
+    return(NULL)
     
   }
   

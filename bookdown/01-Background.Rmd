@@ -104,25 +104,33 @@ README, and in the GEE configuration file of the lakeSR repository
 This {targets} list collates the data from the Google Earth Engine run
 orchestrated in the {targets} group `b_pull_Landsat_SRST_poi` and creates
 publicly-available files for downstream use, storing a dataframe of Drive
-identifiers in a .csv in the `c_collate_Landsat_data/out/` folder.
+identifiers in a .csv in the `c_collate_Landsat_data/out/` folder. The raw GEE
+files are downloaded one at a time, their rows are added to the collated files
+(zstd-compressed .parquet files), and each raw file is deleted once read, so
+the raw files are never all on disk at once.
 
 This group is either run completely or pulled from existing files based on
 lakeSR general configuration file using the boolean `run_GEE` setting. If set to
-`FALSE` a version date must be provided in the `collated_version` setting.
+`FALSE` a version date must be provided in the `collated_version` setting, and
+the collated files are downloaded only if `run_QA` is `TRUE` (otherwise the -d-
+group downloads the lakeSR files, and the collated files are not needed).
 Additional guidance is provided below in Section \@ref(lakesr-config), in the
 README, and in the general configuration file of the lakeSR repository
 ("config.yml").
 
 **d_qa_filter_sort:**
 
-This {targets} list applies some rudimentary post-hoc QA to the Landsat stacks
-and saves them as sorted files locally. If `update_and_share` is set to TRUE,
-the workflow will apply QA procedures to the collated data from the {targetse}
-group `c_collate_Landsat_data` and send dated, publicly available files to
-Google Drive and save Drive file information in the `d_qa_filter_sort/out/`
-folder. If set to FALSE, no files will be sent to Drive nor any QA completed and
-the pipeline will pull existing collated and QA'd datasets based on the general
-configuration setting `qa_version`.
+This {targets} list applies some rudimentary post-hoc QA to the Landsat stacks.
+If `run_QA` is set to TRUE, the workflow will apply QA procedures to the
+collated data from the {targets} group `c_collate_Landsat_data`, streaming the
+QA'd data straight into one lakeSR feather file per mission and DSWE type, and
+save scene-level metadata exports locally. If set to FALSE, no QA is completed
+and the pipeline will pull the existing lakeSR files and metadata exports based
+on the general configuration setting `qa_version`. In admin updates
+(`share_to_Drive` set to TRUE), the workflow also creates sorted .csv files from
+the lakeSR files (archived in the EDI data release) and sends dated, publicly
+available lakeSR files and metadata exports to Google Drive, saving Drive file
+information in the `d_qa_filter_sort/out/` folder.
 
 See Section \@ref(post-hoc-qa) for detailed methodology of this portion of the
 workflow.
@@ -212,13 +220,20 @@ profiles: "default" and "admin_update".
 
 -   "admin_update" is intended for use by ROSSyndicate members when updating
     lakeSR datasets and by by default creates publicly-stable versions of the
-    lakeSR dataset in Google Drive, and the Drive file identifiers are stored in
-    the AquaMatch_lakeSR repository for external users. This configuration could
-    also be used by others to re-run the pipeline and wish to make changes to
-    the site location calculations ({targets} group -a-) or GEE implementation
-    ({targets} group -b-) and collation ({targets} group -c-). By default, the
-    bookdown is rendered in this option, but keep in mind not all changes
-    implemented are not automatically reflected in the bookdown.
+    lakeSR dataset in Google Drive (`share_to_Drive`), and the Drive file
+    identifiers are stored in the AquaMatch_lakeSR repository for external
+    users. Others who wish to make changes to the site location calculations
+    ({targets} group -a-) or GEE implementation ({targets} group -b-) and
+    collation ({targets} group -c-) can use the settings of this configuration
+    with `share_to_Drive` set to FALSE, so that nothing other than the GEE
+    exports is stored on their Google Drive. By default, the bookdown is
+    rendered in this option, but keep in mind not all changes implemented are
+    not automatically reflected in the bookdown.
+
+The on/off settings (`calculate_centers`, `run_GEE`, `run_QA`, `share_to_Drive`,
+and `update_bookdown`), the combinations that are not allowed, and the Google
+Drive and local storage needed for common uses of the pipeline are described in
+the README.
 
 Advanced users are welcome to adapt the pipeline to incorporate other masks or
 filters or to incorporate other quality assurance filters or handoff methods.
@@ -268,14 +283,13 @@ The lakeSR folder structure is as follows:
     |-- c_collate_Landsat_data
         |-- src
             |-- collate_csvs_from_drive.R
-            |-- download_csvs_from_drive.R
-            |-- split_combined_dswe.R
     |-- d_qa_filter_sort.R
     |-- d_qa_filter_sort
         |-- src
             |-- prep_LS_metadata_for_export.R
             |-- qa_and_document_LS.R
-            |-- sort_qa_Landast_data.R
+            |-- sort_qa_Landsat_data.R
+            |-- stream_arrow_chunks.R
     |-- e_calculate_handoffs.R
     |-- e_calculate_handoffs
         |-- src
@@ -289,8 +303,11 @@ The lakeSR folder structure is as follows:
     |-- python
         |-- pySetup.R
     |-- src
+        |-- check_lakeSR_config.R
+        |-- check_version_reuse.R
         |-- export_single_file.R
         |-- export_single_target.R
+        |-- read_arrow_file.R
         |-- retrieve_data.R
         |-- retrieve_target.R
     |-- bookdown

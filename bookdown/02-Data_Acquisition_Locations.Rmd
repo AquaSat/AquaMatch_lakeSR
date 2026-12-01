@@ -640,10 +640,12 @@ In the current version of the site file, all sites are assigned using NHD Best R
 Note that earlier versions of the siteSR site file (2025-06-04 and 2026-01-28)
 collate NHD Best Resolution permanent identifiers and NHDPlusV2 comid values
 into a column for waterbody features `wb_nhd_id` and one for flowline features
-`fl_nhd_id`. The upstream source of the NHD data is noted in `wb_nhd_source` and
-`fl_nhd_source` columns to allow users to know whether the value in the
-`wb_nhd_id` or `fl_nhd_id` columns is a NHD Best Resolution permanent identifier
-(NHDBestRes) or a NHDPlusV2 COMID (NHDPlusV2). 
+`fl_nhd_id`. In those versions, the upstream source of the NHD data is noted in
+the `wb_nhd_source` and `fl_nhd_source` columns to allow users to know whether
+the value in the `wb_nhd_id` or `fl_nhd_id` columns is a NHD Best Resolution
+permanent identifier (NHDBestRes) or a NHDPlusV2 COMID (NHDPlusV2). These
+columns are not included in the current version, since all identifiers are NHD
+Best Resolution permanent identifiers.
 
 ### Assessing for remote sensing visibility
 

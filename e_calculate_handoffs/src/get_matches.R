@@ -22,7 +22,7 @@ get_matches <- function(files, dswe, gee_version, qa_version,
   early <- files[grepl(early_LS_mission, files)] %>% 
     .[grepl(qa_version, .)] %>%
     .[grepl(paste0("_", dswe, "_"), .)] %>% 
-    read_feather(.) %>% 
+    read_ipc_file(.) %>% 
     # add early prefix
     rename_with(~ paste0("early_", .x), recycle0 = TRUE) %>% 
     # rename id column back
@@ -31,7 +31,7 @@ get_matches <- function(files, dswe, gee_version, qa_version,
   late <- files[grepl(late_LS_mission, files)] %>% 
     .[grepl(qa_version, .)] %>% 
     .[grepl(paste0("_", dswe, "_"), .)] %>% 
-    read_feather(.) %>% 
+    read_ipc_file(.) %>% 
     # add late prefix
     rename_with(~ paste0("late_", .x), recycle0 = TRUE) %>% 
     # rename id col back
@@ -52,18 +52,18 @@ get_matches <- function(files, dswe, gee_version, qa_version,
   # filter conservatively ---------------------------------------------------
   
   metadata_file_early <- switch(EXPR = early_LS_mission,
-                                Landsat4 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
-                                Landsat5 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                                Landsat7 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                                Landsat8 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
-                                Landsat9 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
+                                Landsat4 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
+                                Landsat5 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
+                                Landsat7 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
+                                Landsat8 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
+                                Landsat9 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
   
   metadata_file_late <- switch(EXPR = late_LS_mission,
-                               Landsat4 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
-                               Landsat5 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                               Landsat7 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                               Landsat8 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
-                               Landsat9 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
+                               Landsat4 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
+                               Landsat5 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
+                               Landsat7 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
+                               Landsat8 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
+                               Landsat9 = paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
   
   
   ## do some additional conservative filtering for best quality data

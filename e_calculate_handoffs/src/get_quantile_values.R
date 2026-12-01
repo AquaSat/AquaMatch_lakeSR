@@ -33,11 +33,11 @@ get_quantile_values <- function(qa_files, mission_id, version_id, location_info,
                          LC09 = "Landsat9")
   
   metadata_file <- switch(EXPR = mission_id,
-                          LT04 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", version_id, ".csv"),
-                          LT05 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", version_id, ".csv"), 
-                          LE07 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", version_id, ".csv"), 
-                          LC08 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", version_id, ".csv"), 
-                          LC09 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", version_id, ".csv"))
+                          LT04 = paste0("d_qa_filter_sort/sort/", version_id, "/lakeSR_metadata_LS457_export_", version_id, ".csv"),
+                          LT05 = paste0("d_qa_filter_sort/sort/", version_id, "/lakeSR_metadata_LS457_export_", version_id, ".csv"), 
+                          LE07 = paste0("d_qa_filter_sort/sort/", version_id, "/lakeSR_metadata_LS457_export_", version_id, ".csv"), 
+                          LC08 = paste0("d_qa_filter_sort/sort/", version_id, "/lakeSR_metadata_LS89_export_", version_id, ".csv"), 
+                          LC09 = paste0("d_qa_filter_sort/sort/", version_id, "/lakeSR_metadata_LS89_export_", version_id, ".csv"))
   
   # filter files for those in arguments
   fp <- qa_files %>% 
@@ -49,7 +49,7 @@ get_quantile_values <- function(qa_files, mission_id, version_id, location_info,
   if (length(fp) == 0) { return( NULL ) }
   
   # read in and filter for date range of overlap
-  data <- read_feather(fp) 
+  data <- read_ipc_file(fp) 
   # convert to DT by reference
   setDT(data)
   # filter for dates and return

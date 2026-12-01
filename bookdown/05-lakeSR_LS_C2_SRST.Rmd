@@ -488,19 +488,25 @@ more than one chunk. This management is orchestrated within the
 runs this script per WRS-2 pathrow.
 
 Each path-row chunk is sent as one task per Landsat mission group (Landsat 4-7
-and Landsat 8-9) that summarizes all DSWE variants in the configuration. After
-the exported files are downloaded from Google Drive, each file (e.g.
-`LSC2_poi_site_LS89_C2_SRST_DSWEcombo1-1a_029027_0_vRUN_DATE.csv`) is split
-into one file per DSWE variant (e.g.
-`LSC2_poi_site_LS89_C2_SRST_DSWE1_029027_0_vRUN_DATE.csv`) by the target
-`c_split_combined_files`, and the per-variant files are then collated.
+and Landsat 8-9) that summarizes all DSWE variants in the configuration. When
+the exported files are collated (target `c_make_collated_point_files`), each
+file (e.g. `LSC2_poi_site_LS89_C2_SRST_DSWEcombo1-1a_029027_0_vRUN_DATE.csv`)
+is downloaded from Google Drive, split by DSWE variant (the columns for each
+variant are prefixed with the variant name, e.g. `DSWE1a__med_Blue`), and its
+rows are added to the collated files for each DSWE variant, with the name of
+the per-variant file (e.g.
+`LSC2_poi_site_LS89_C2_SRST_DSWE1_029027_0_vRUN_DATE.csv`) in the `source`
+column.
 
-The GEE pull uses a large amount of Earth Engine compute (EECU), and Google
-Cloud projects have compute quotas. The Google Cloud project used for the GEE
-tasks is set by `ee_proj` in the GEE configuration file, and can be overridden
-by setting the `LAKESR_EE_PROJ` environment variable before running the
-pipeline (see `run_targets.Rmd`), for example to continue a run from a
-different project.
+The GEE pull uses a large amount of Earth Engine compute (EECU). The Google
+Cloud project used for the GEE tasks is set by `ee_proj` in the GEE
+configuration file, and since April 2026 each noncommercial project has a
+monthly EECU quota set by its [noncommercial
+tier](https://developers.google.com/earth-engine/guides/noncommercial_tiers).
+Once a project has used its quota, its tasks keep running, but more slowly,
+until the quota resets at the start of the next month. The v2026-10-29 GEE run
+used a project in the Partner tier, the highest noncommercial tier, and took
+about a month to complete.
 
 We have also implemented a status check for tasks sent to GEE to determine if
 any have failed (Python script `check_for_failed_tasks.py`), as once the tasks

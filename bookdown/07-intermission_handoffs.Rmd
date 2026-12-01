@@ -563,13 +563,13 @@ the raw band data, QA columns, and scene id for this one site:
 band_cols <- c("med_Blue", "med_Green", "med_Red", "med_Nir",
                "med_Swir1", "med_Swir2", "med_SurfaceTemp")
 
-dense_files <- d_lakeSR_feather_files %>%
+dense_files <- d_lakeSR_files %>%
   as.character() %>%
   .[grepl("Landsat5|Landsat7|Landsat8|Landsat9", .)] %>%
   .[grepl("_DSWE1_", .)]
 
 dense_raw <- map_dfr(dense_files, function(fp) {
-  read_feather(repo_path(fp), as_data_frame = FALSE) %>%
+  read_ipc_file(repo_path(fp), as_data_frame = FALSE) %>%
     filter(lakeSR_id == dense_id) %>%
     select(lakeSR_id, date, mission, sat_id, prop_clouds, flag_temp_min,
            flag_temp_max, all_of(band_cols)) %>%
@@ -592,13 +592,15 @@ shoreline contamination in the relevant band group.
 
 ```{r dense-example-filter, echo=TRUE}
 metadata_LS457 <- read_csv(
-  repo_path(paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_",
-                    d_qa_version_identifier, ".csv")),
+  repo_path(paste0("d_qa_filter_sort/sort/", d_qa_version_identifier,
+                   "/lakeSR_metadata_LS457_export_",
+                   d_qa_version_identifier, ".csv")),
   show_col_types = FALSE) %>%
   select(sat_id, CLOUD_COVER)
 metadata_LS89 <- read_csv(
-  repo_path(paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_",
-                    d_qa_version_identifier, ".csv")),
+  repo_path(paste0("d_qa_filter_sort/sort/", d_qa_version_identifier,
+                   "/lakeSR_metadata_LS89_export_",
+                   d_qa_version_identifier, ".csv")),
   show_col_types = FALSE) %>%
   select(sat_id, CLOUD_COVER)
 metadata_all <- bind_rows(metadata_LS457, metadata_LS89)
