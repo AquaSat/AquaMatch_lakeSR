@@ -13,15 +13,6 @@
 #'
 check_lakeSR_config <- function(cfg) {
 
-  # `update_and_share` was split into `run_QA` and `share_to_Drive`
-  if (!is.null(cfg$update_and_share)) {
-    stop("The `update_and_share` setting in `config.yml` has been replaced by ",
-         "`run_QA` (run the QA steps locally) and `share_to_Drive` (send ",
-         "outputs to Google Drive; admin updates only). Please update ",
-         "`config.yml`.",
-         call. = FALSE)
-  }
-
   # all on/off settings must be TRUE or FALSE
   switches <- c("calculate_centers", "run_GEE", "run_QA", "share_to_Drive",
                 "update_bookdown")
@@ -57,6 +48,15 @@ check_lakeSR_config <- function(cfg) {
     stop("To render the bookdown, `run_QA` must be TRUE in `config.yml` to ",
          "make the QA figures used in the bookdown.",
          call. = FALSE)
+  }
+
+  # with every setting FALSE, the pipeline only downloads published files and
+  # recalculates the handoffs, both of which AquaMatchr provides
+  if (!any(vapply(switches, function(s) cfg[[s]], logical(1)))) {
+    message("All on/off settings in `config.yml` are FALSE: this pipeline ",
+            "will only download the published lakeSR files and recalculate ",
+            "the handoff coefficients. The AquaMatchr package ",
+            "(https://github.com/AquaSat/AquaMatchr) provides both.")
   }
 
   invisible(cfg)

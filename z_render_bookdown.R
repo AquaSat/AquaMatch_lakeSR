@@ -107,14 +107,13 @@ if (config::get(config = general_config)$update_bookdown) {
     # render bookdown, add req's of the above files in command prompt 
     tar_target(name = render_bookdown,
                command = {
-                 # needed for row drop figs
-                 d_qa_Landsat_files
+                 # needed for row drop figs (made with the lakeSR files)
                  move_siteSR_drop_images
                  move_lakeSR_drop_images
                  # needed for site-grouping examples
                  c_crosswalk_examples
                  # needed for dense-record handoff example
-                 d_lakeSR_feather_files
+                 d_lakeSR_files
                  d_qa_version_identifier
                  # needed for correction figs
                  e_calculate_gardner_LS5_to_LS7
@@ -141,7 +140,7 @@ if (config::get(config = general_config)$update_bookdown) {
                  render_book(input = "bookdown/",
                              params = list(
                                poi = a_poi_with_flags,
-                               locs_run_date = lakeSR_config$collated_version,
+                               locs_run_date = d_gee_version_identifier,
                                sites = a_sites_with_NHD_info,
                                visible_sites = b_visible_sites,
                                crosswalk_examples = c_crosswalk_examples,
