@@ -11,19 +11,19 @@ Currently, AquaMatch remote sensing products contain data from the historical
 Landsat Collection 2 record from 1984 until mid-October 2026, including the
 following missions:
 
--   Landsat 4 Thematic Mapper (TM)
--   Landsat 5 TM
--   Landsat 7 Enhanced Thematic Mapper Plus (ETM+ or ETM)
--   Landsat 8 Operational Land Imager/Thermal Infrared Sensor (OLI/TIRS)
--   Landsat 9 Operational Land Imager 2/Thermal Infrared Sensor 2 (OLI-2/TIRS-2
-    or OLI/TIRS)
+- Landsat 4 Thematic Mapper (TM)
+- Landsat 5 TM
+- Landsat 7 Enhanced Thematic Mapper Plus (ETM+ or ETM)
+- Landsat 8 Operational Land Imager/Thermal Infrared Sensor (OLI/TIRS)
+- Landsat 9 Operational Land Imager 2/Thermal Infrared Sensor 2 (OLI-2/TIRS-2 or
+  OLI/TIRS)
 
 **WARNING: the Landsat Surface Reflectance and Surface Temperature products
 should not be used without applying a handoff coefficient to harmonize data
 between missions.** See Section \@ref(define-handoff) for details on this
 process.
 
-There will be additional satellite data incorporated into AquaMatch in the
+There may be additional satellite data incorporated into AquaMatch in the
 future.
 
 For *in situ* parameter matching, AquaMatch_siteSR currently includes sites from
@@ -31,8 +31,8 @@ the WQP, NWIS, and any sites present in the AquaMatch_harmonize pipeline not
 available via WQP at the time of site collation. At the time of collation, the
 AquaMatch_harmonize pipeline contained data for Secchi disc depth (SDD)
 [@delatorre], chlorophyll *a* (chla) [@brousil], dissolved organic carbon (DOC)
-[@brousila], total suspended solids (TSS) [@brousilb], colored dissolved
-organic matter (CDOM), and water color.
+[@brousila], total suspended solids (TSS) [@brousilb], colored dissolved organic
+matter (CDOM) [@brousilc], and water color [@brousild].
 
 ## lakeSR Code Architecture
 
@@ -40,6 +40,10 @@ organic matter (CDOM), and water color.
 groups of targets that perform specific tasks, listed below with a brief summary
 about what task(s) each group completes. This particular workflow incorporates
 both R and Python programming languages to complete these tasks.
+
+Significant changes have been made since the original release (v2026-01-28) of
+this codebase. Please see the CHANGELOG.md for a detailed list of updates and
+changes.
 
 ### lakeSR {targets} groups
 
@@ -54,10 +58,10 @@ ponds, and reservoirs greater than 1 hectare in surface area and intermittent
 lakes, ponds, and reservoirs greater than 4 hectares using the National
 Hydrography Dataset (NHD) Best Resolution waterbody polygons
 [@usgeologicalsurvey] and the `poi()` function in the {polylabelr} package
-[@larsson2024]. We limit
-the inclusion of small intermittent waterbodies operating under the assumption
-that these features are not consistently visible via remote sensing. See Section
-\@ref(locs-data-acq) for additional background and detailed methodology.
+[@larsson2024]. We limit the inclusion of small intermittent waterbodies
+operating under the assumption that these features are not consistently visible
+via remote sensing. See Section \@ref(locs-data-acq) for additional background
+and detailed methodology.
 
 This group is either run completely or pulled from existing files based on
 lakeSR general configuration file using the boolean `calculate_centers` setting.
@@ -81,12 +85,11 @@ is managed by the {targets} workflow which checks for the number of running or
 cued tasks and only sends additional tasks when the total tasks is below a
 certain threshold.
 
-**Note**: this group of targets takes a very long time, running 2 minutes - 1
-hour per path-row branch in `b_eeRun_poi`. There are just under 800 path rows
-executed in this target. Anecdotally speaking, processing time is often defined
-by the number of queued tasks globally, so weekends and nights are often periods
-of quicker processing than weekday during business hours. As written for data
-publication, run time is 7-10 days.
+**Note**: this group of targets takes a very long time. There are 780 path-rows
+executed in this group, and run time depends mostly on the Earth Engine compute
+(EECU) quota of the Google Cloud project used for the pull, not on your
+computer. The v2026-10-29 GEE run took about a month to complete (see Section
+\@ref(payload-handling) and the README for details).
 
 See Section \@ref(software-settings) for details on software used in this
 workflow, Section \@ref(LS-C2-SRST) for additional background on Landsat data,
@@ -97,7 +100,7 @@ lakeSR general configuration file using the boolean `run_GEE` setting. If set to
 `FALSE` a version date must be provided in the `collated_version` setting.
 Additional guidance is provided below in Section \@ref(lakesr-config), in the
 README, and in the GEE configuration file of the lakeSR repository
-("b_pull_Landsat_SRST_poi/config_poi.yml").
+(`b_pull_Landsat_SRST_poi/config_files/config_poi.yml`).
 
 **c_collate_Landsat_data:**
 
@@ -106,8 +109,8 @@ orchestrated in the {targets} group `b_pull_Landsat_SRST_poi` and creates
 publicly-available files for downstream use, storing a dataframe of Drive
 identifiers in a .csv in the `c_collate_Landsat_data/out/` folder. The raw GEE
 files are downloaded one at a time, their rows are added to the collated files
-(zstd-compressed .parquet files), and each raw file is deleted once read, so
-the raw files are never all on disk at once.
+(zstd-compressed .parquet files), and each raw file is deleted once read, so the
+raw files are never all on disk at once.
 
 This group is either run completely or pulled from existing files based on
 lakeSR general configuration file using the boolean `run_GEE` setting. If set to
@@ -149,59 +152,58 @@ the workflow.
 **y_siteSR_targets:**
 
 This {targets} group pulls information from the siteSR workflow to use in the
-bookdown. If the configuration setting `update_bookown` is set to FALSE, this
+bookdown. If the configuration setting `update_bookdown` is set to FALSE, this
 list will be empty.
 
 **z_render_bookdown:**
 
 This {targets} group tracks chapters of the bookdown for changes and renders the
-bookdown. If the configuration setting `update_bookown` is set to FALSE, this
+bookdown. If the configuration setting `update_bookdown` is set to FALSE, this
 list will be empty.
 
 ### lakeSR Output Files
 
 This workflow creates a number of files:
 
--   locations file (`lakeSR_poi_with_flags_2026-10-20.csv`) containing all sites
-    within the lakeSR dataset, defined by the National Hydrography Dataset. This
-    file also contains column that link the location (Latitude/Longitude) to NHD
-    waterbody features, and flags meant to aid in data interpretation. See
-    Section \@ref(waterbodies) for more information about this file. This file
-    is the same content as the {targets} object `a_poi_with_flags`, which can be
-    loaded into the R studio environment using `tar_load(a_poi_with_flags)`.
+- locations file (`lakeSR_poi_with_flags_2026-10-20.csv`) containing all sites
+  within the lakeSR dataset, defined by the National Hydrography Dataset. This
+  file also contains column that link the location (Latitude/Longitude) to NHD
+  waterbody features, and flags meant to aid in data interpretation. See Section
+  \@ref(waterbodies) for more information about this file. This file is the same
+  content as the {targets} object `a_poi_with_flags`, which can be loaded into
+  the R studio environment using `tar_load(a_poi_with_flags)`.
 
--   NHD manifest file (`lakeSR_NHD_manifest_2026-10-20.csv`) listing each NHD
-    Best Resolution HU4 GeoPackage used to create the locations file, along
-    with the last-modified date and ETag of each file at the time of download.
-    See Section \@ref(waterbodies) for more information about this file.
+- NHD manifest file (`lakeSR_NHD_manifest_2026-10-20.csv`) listing each NHD Best
+  Resolution HU4 GeoPackage used to create the locations file, along with the
+  last-modified date and ETag of each file at the time of download. See Section
+  \@ref(waterbodies) for more information about this file.
 
--   remote sensing data file(s) for sites (e.g.
-    `lakeSR_Landast8_DSWE1_2025-06-04.feather`,
-    `lakeSR_HUC2_18_Landsat7_DSWE1_2025-06-04.csv`) which contain the lakeSR
-    identifier (`lakeSR_id`, can be matched with the locations file), numerical
-    summaries of remote sensing data for each site and satellite image, as well
-    as columns containing summarized information about pixels that have been
-    masked in the Google Earth Engine QA and filtering process. The csv files
-    (zipped per mission) and the feather files contain the same data, but are
-    provided in an alternate data format, where the data have been grouped by
-    the two-digit Hydrologic Unit Code ("HUC2"). See sections \@ref(LS-C2-SRST),
-    \@ref(LS-SRST-pull), and \@ref(post-hoc-qa) for additional details.
+- remote sensing data file(s) for sites (e.g.
+  `lakeSR_Landsat8_DSWE1_2026-10-29.feather`,
+  `lakeSR_HUC2_18_Landsat7_DSWE1_2026-10-29.csv`) which contain the lakeSR
+  identifier (`lakeSR_id`, can be matched with the locations file), numerical
+  summaries of remote sensing data for each site and satellite image, as well as
+  columns containing summarized information about pixels that have been masked
+  in the Google Earth Engine QA and filtering process. The csv files (zipped per
+  mission) and the feather files contain the same data, but are provided in an
+  alternate data format, where the data have been grouped by the two-digit
+  Hydrologic Unit Code ("HUC2"). See sections \@ref(LS-C2-SRST),
+  \@ref(LS-SRST-pull), and \@ref(post-hoc-qa) for additional details.
 
--   remote sensing scene-level metadata file(s) (e.g.
-    `lakeSR_collated_metadata_LS89_export_2022-06-04.csv`,
-    `lakeSR_collated_metadata_LS457_export_2025-06-04.csv`) which contain a
-    subset of columns of the scene-level metadata for each Landsat image within
-    the lakeSR remote sensing data file. This can be joined to the remote
-    sensing data using the `sat_id` column. While we reduce the number of
-    columns from the upstream data during the remote sensing data file
-    collation, we do not process the metadata information further nor have
-    suggested uses but rather encourage users to use this metadata file for
-    further data interpretation.
+- remote sensing scene-level metadata file(s) (e.g.
+  `lakeSR_collated_metadata_LS89_export_2026-10-29.csv`,
+  `lakeSR_collated_metadata_LS457_export_2026-10-29.csv`) which contain a subset
+  of columns of the scene-level metadata for each Landsat image within the
+  lakeSR remote sensing data file. This can be joined to the remote sensing data
+  using the `sat_id` column. While we reduce the number of columns from the
+  upstream data during the remote sensing data file collation, we do not process
+  the metadata information further nor have suggested uses but rather encourage
+  users to use this metadata file for further data interpretation.
 
--   intermission handoff file(s) (e.g.
-    `lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv`) which contains
-    coefficients for aligning data across multiple Landsat missions for
-    timeseries analysis. See Section \@ref(define-handoff) for details.
+- intermission handoff file(s) (e.g.
+  `lakeSR_collated_handoffs_GEEv2026-10-29_QAv2026-10-29.csv`) which contains
+  coefficients for aligning data across multiple Landsat missions for timeseries
+  analysis. See Section \@ref(define-handoff) for details.
 
 ### Configuration Files {#lakesr-config}
 
@@ -211,24 +213,23 @@ lakeSR relies on this general configuration file to run specific profiles that
 determine what operations are being run. The file contains two configuration
 profiles: "default" and "admin_update".
 
--   "default" uses publicly-posted stable versions of datasets from
-    AquaMatch_harmonize_WQP and is intended for those who wish to modify choices
-    made after Landsat stacks are acquired (e.g. baseline quality assurance
-    filters {targets} group -d- and calculation of handoff coefficients group
-    -e-). By default, the bookdown is not rendered in this option, as changes to
-    the pipeline may require non-automated changes to the text of the bookdown.
+- "default" uses publicly-posted stable versions of datasets from
+  AquaMatch_harmonize_WQP and is intended for those who wish to modify choices
+  made after Landsat stacks are acquired (e.g. baseline quality assurance
+  filters {targets} group -d- and calculation of handoff coefficients group
+  -e-). By default, the bookdown is not rendered in this option, as changes to
+  the pipeline may require non-automated changes to the text of the bookdown.
 
--   "admin_update" is intended for use by ROSSyndicate members when updating
-    lakeSR datasets and by by default creates publicly-stable versions of the
-    lakeSR dataset in Google Drive (`share_to_Drive`), and the Drive file
-    identifiers are stored in the AquaMatch_lakeSR repository for external
-    users. Others who wish to make changes to the site location calculations
-    ({targets} group -a-) or GEE implementation ({targets} group -b-) and
-    collation ({targets} group -c-) can use the settings of this configuration
-    with `share_to_Drive` set to FALSE, so that nothing other than the GEE
-    exports is stored on their Google Drive. By default, the bookdown is
-    rendered in this option, but keep in mind not all changes implemented are
-    not automatically reflected in the bookdown.
+- "admin_update" is intended for use by ROSSyndicate members when updating
+  lakeSR datasets and by default creates publicly-stable versions of the lakeSR
+  dataset in Google Drive (`share_to_Drive`), and the Drive file identifiers are
+  stored in the AquaMatch_lakeSR repository for external users. Others who wish
+  to make changes to the site location calculations ({targets} group -a-) or GEE
+  implementation ({targets} group -b-) and collation ({targets} group -c-) can
+  use the settings of this configuration with `share_to_Drive` set to FALSE, so
+  that nothing other than the GEE exports is stored on their Google Drive. By
+  default, the bookdown is rendered in this option, but keep in mind that not
+  all changes implemented are automatically reflected in the bookdown.
 
 The on/off settings (`calculate_centers`, `run_GEE`, `run_QA`, `share_to_Drive`,
 and `update_bookdown`), the combinations that are not allowed, and the Google
@@ -237,15 +238,18 @@ the README.
 
 Advanced users are welcome to adapt the pipeline to incorporate other masks or
 filters or to incorporate other quality assurance filters or handoff methods.
+Please review the storage requirements noted in the README before attempting to
+run the pipeline locally.
 
-**b_pull_Landsat_SRST_poi/config_poi.yml** **("Google Earth Engine
+**b_pull_Landsat_SRST_poi/config_files/config_poi.yml** **("Google Earth Engine
 Configuration")**
 
 This configuration file defines parameters of the GEE pull. This configuration
 can be customized. To create a different configuration of the GEE pull, fill out
-the yaml file at the file path `b_pull_Landast_SRST_poi/config_poi.yml`. If you
-change the name of this file, you will need to update the file name at line 32
-of the `_targets.R` file.
+the yaml file at the file path
+`b_pull_Landsat_SRST_poi/config_files/config_poi.yml`. If you change the name of
+this file, you will need to update the file name at line 32 of the `_targets.R`
+file.
 
 ### Repository Folder Structure
 
@@ -266,6 +270,7 @@ The lakeSR folder structure is as follows:
     |-- b_pull_Landsat_SRST_poi.R
     |-- b_pull_Landsat_SRST_poi
         |-- config_files
+            |-- config.yml
             |-- config_poi.yml
         |-- in
             |-- WRS2_descending.shp
@@ -275,7 +280,7 @@ The lakeSR folder structure is as follows:
             |-- run_GEE_per_pathrow.py
         |-- src
             |-- check_if_fully_within_pr.R
-            |-- format_yml.R
+            |-- format_yaml.R
             |-- get_WRS_pathrow_poi.R
             |-- reformat_locations.R
             |-- run_GEE_per_pathrow.R
@@ -303,10 +308,12 @@ The lakeSR folder structure is as follows:
     |-- python
         |-- pySetup.R
     |-- src
+        |-- check_download_only.R
         |-- check_lakeSR_config.R
         |-- check_version_reuse.R
         |-- export_single_file.R
         |-- export_single_target.R
+        |-- map_crosswalk_example.R
         |-- read_arrow_file.R
         |-- retrieve_data.R
         |-- retrieve_target.R
@@ -320,7 +327,7 @@ The lakeSR folder structure is as follows:
         |-- 06-post_hoc_qa.Rmd
         |-- 07-intermission_handoffs.Rmd
         |-- z-Refs.Rmd
-        |-- refs.bib
+        |-- references.bib
         |-- _bookdown.yml
         |-- _output.yml
 ```
@@ -340,7 +347,9 @@ between sensors (see Section** \@ref(define-handoff)**).**
 
 **\_targets.R:**
 
-This initial group of targets checks the configuration settings in `config.yml`.
+The configuration settings in `config.yml` are checked when the pipeline is
+defined, and this initial group of targets loads the configuration and checks
+for the Google Drive folders used by the workflow.
 
 **a_compile_sites:**
 
@@ -353,8 +362,8 @@ Resolution dataset (for all HUC4s, including those in CONUS) where HUC8s were
 able to be assigned. The NHD Best Resolution GeoPackages are downloaded for each
 HUC4, are checked against a manifest of the files that were available at the
 time of the run, and are removed once all sites have been attributed. This is a
-very computationally-intensive group of functions and can take multiple hours to days to
-run if `compile_locations` in the config file is set to TRUE. We do not
+very computationally-intensive group of functions and can take multiple hours to
+days to run if `compile_locations` in the config file is set to TRUE. We do not
 recommend running this without at least 64GB memory available on your computer.
 
 See section \@ref(siteSR-locs) for details on this process.
@@ -376,10 +385,18 @@ See section \@ref(rs-vis) for details on this process.
 
 This group of {targets} acquires Landsat Collection 2 SR & ST stacks for sites
 determined to be visible in the previous {targets} group. Data are collated in
-this step. This {targets} group takes about one week to run, if the
-configuration `run_GEE` is set to TRUE. If the configuration is set to FALSE,
-run time will be dependent on your internet connection (to access the
-previously-created files) and the number of cores available to run the workflow.
+this step. If the configuration `run_GEE` is set to TRUE, run time depends
+mostly on the Earth Engine compute (EECU) quota of the Google Cloud project used
+for the pull, not on your computer: the v2026-10-29 GEE run (688 path-rows) took
+about four days to complete. If the configuration is set to FALSE, run time will
+be dependent on your internet connection (to access the previously-created
+files) and the number of cores available to run the workflow; the collated files
+are only downloaded if `run_QA` is TRUE.
+
+The raw GEE export files are downloaded one at a time, added to the collated
+files (zstd-compressed .parquet files; the collated files published for
+v2026-10-29 and earlier are .feather files), and deleted, so the raw files are
+never all on disk at once.
 
 Before acquisition, sites that are very close to one another are grouped, and
 only one site per group (the "extraction site") is sent to GEE to reduce
@@ -390,65 +407,90 @@ attributed to the same NHD waterbody or flowline (see Section
 
 See section \@ref(LS-SRST-pull) for details on this process.
 
-**d_siteSR_qa:**
+**d_qa_stack:**
 
-Collated Landsat data are filtered for quality based on broadly applicable
-thresholds and exported from the pipeline for data archiving. The resulting data
-are archived in Google Drive and the Drive file identifiers area stored in this
-repository for external access.
+If `run_QA` is set to TRUE, collated Landsat data are filtered for quality based
+on broadly applicable thresholds and streamed into one QA'd file per mission and
+DSWE type. Because the data are keyed to the extraction site, the QA'd data are
+then back-joined to every RS-visible site in the extraction site's group using
+the site crosswalk (`c_site_crosswalk`) and written to the final siteSR feather
+files (one per mission and DSWE type) and to .csv files (by HUC2 for Landsat 5,
+7, and 8; one file per DSWE type for Landsat 4 and 9), along with scene-level
+metadata exports, all labeled with the general configuration setting
+`qa_version`. If set to FALSE, no QA is completed and the pipeline downloads the
+published siteSR .csv files, metadata exports, and site information file for
+`qa_version`.
 
 See section \@ref(post-hoc-filters) for details on this process.
+
+**e_export_files:**
+
+If `run_QA` is set to TRUE, this {targets} group writes the site information
+file (see siteSR Output Files, below). In admin updates (`share_to_Drive` set to
+TRUE), the siteSR files, metadata exports, and site information file are sent to
+Google Drive, and the Drive file identifiers are stored in the
+`e_export_files/out/` folder of this repository for external access.
 
 ### siteSR Output Files
 
 This workflow creates a number of files:
 
--   locations file
-    (`siteSR_collated_WQP_NWIS_sites_with_NHD_info_2025-06-04.csv`) containing
-    all sites from the WQP and NWIS at the time of running the pipeline, as well
-    as any additional sites from the AquaMatch pipeline (for chlorophyll *a*,
-    colored dissolved organic matter, dissolved organic carbon, Secchi disc
-    depth, total suspended solids, and water color) that were not present in
-    the WQP site pull. This file also contains columns
-    attributing a HUC8, NHD features (waterbodies and/or flowlines), and flags
-    meant to aid in data interpretation. See Section \@ref(siteSR-locs) for more
-    information about this file. This file is the same content as the {targets}
-    object `a_sites_with_NHD_info`, which can be loaded into the R studio
-    environment using `tar_load(a_sites_with_NHD_info)`.
+- locations file (`siteSR_collated_WQP_NWIS_sites_with_NHD_info_2026-10-26.csv`)
+  containing all sites from the WQP and NWIS at the time of running the
+  pipeline, as well as any additional sites from the AquaMatch pipeline (for
+  chlorophyll *a*, colored dissolved organic matter, dissolved organic carbon,
+  Secchi disc depth, total suspended solids, and water color) that were not
+  present in the WQP site pull. This file also contains columns attributing a
+  HUC8, NHD features (waterbodies and/or flowlines), and flags meant to aid in
+  data interpretation. See Section \@ref(siteSR-locs) for more information about
+  this file. This file is the same content as the {targets} object
+  `a_sites_with_NHD_info`, which can be loaded into the R studio environment
+  using `tar_load(a_sites_with_NHD_info)`.
 
--   remote sensing data file(s) for sites (e.g.
-    `siteSR_Landsat4_DSWE1_2025-06-06.feather`,
-    `siteSR_HUC2_22_Landsat8_DSWE1_2025-06-06.csv`) which contain the siteSR
-    identifier (can be matched with the locations file), numerical summaries of
-    remote sensing data for each site and satellite image, as well as columns
-    containing summarized information about pixels that have been masked in the
-    Google Earth Engine QA and filtering process. Because sites with
-    overlapping buffers are grouped before acquisition, the siteSR identifier in
-    these files is that of the extraction site for the group; use the
-    extraction site crosswalk file (below) to match the data to every site. See
-    sections
-    \@ref(LS-C2-SRST), \@ref(LS-SRST-pull), and \@ref(post-hoc-qa) for
-    additional details.
+- NHD manifest file (`siteSR_NHD_manifest_2026-10-26.csv`) listing each NHD Best
+  Resolution HU4 GeoPackage used to create the locations file, along with the
+  last-modified date and ETag of each file at the time of download. See Section
+  \@ref(siteSR-locs) for more information about this file.
 
--   extraction site crosswalk file
-    (`siteSR_extraction_site_crosswalk_v[GEE run date].csv`) which has a row for
-    every siteSR site deemed visible by remote sensing and provides the siteSR
-    identifier of the extraction site that represents it
-    (`extraction_siteSR_id`), the number of sites in the group
-    (`n_sites_in_cluster`), the basis for the group (`cluster_basis`), the
-    distance to the extraction site (`dist_to_extraction_site_m`), and the NHD
-    assignment and shoreline flags at the extraction site (columns beginning
-    with `extraction_`). See Section \@ref(site-grouping) for more information.
+- remote sensing data file(s) for sites (e.g.
+  `siteSR_Landsat8_DSWE1_2026-10-29.feather`,
+  `siteSR_HUC2_18_Landsat7_DSWE1_v2026-10-29.csv`) which contain the siteSR
+  identifier (`siteSR_id`, can be matched with the locations file), numerical
+  summaries of remote sensing data for each site and satellite image, as well as
+  columns containing summarized information about pixels that have been masked
+  in the Google Earth Engine QA and filtering process. Because sites with
+  overlapping buffers are grouped before acquisition, data are acquired for the
+  extraction site of each group and then back-joined to every RS-visible site in
+  the group: `siteSR_id` is the RS-visible site, `extraction_siteSR_id` is the
+  site that was sent to GEE, and `flag_grouped_extraction` is 1 when more than
+  one site was in the group (0 otherwise). The feather files contain all data
+  for a mission and DSWE type; the .csv files contain the same data, split by
+  the two-digit Hydrologic Unit Code ("HUC2") of the site for Landsat 5, 7, and
+  8 (sites without a HUC2 are in the `noHUC2` files). See sections
+  \@ref(LS-C2-SRST), \@ref(LS-SRST-pull), and \@ref(post-hoc-qa) for additional
+  details.
 
--   remote sensing scene-level metadata file(s) (e.g.
-    `siteSR_collated_metadata_LS89_2025-06-06.csv`,
-    `siteSR_collated_metadata_LS457_2025-06-06.csv`) which contain a subset of
-    columns of the scene-level metadata for each Landsat image within the siteSR
-    remote sensing data file. This can be joined to the remote sensing data
-    using the `sat_id` column. While we reduce the number of columns from the
-    upstream data during the remote sensing data file collation, we do not
-    process the metadata information further nor have suggested uses but rather
-    encourage users to use this metadata file for further data interpretation.
+- site information file (`siteSR_site_information_v2026-10-29.csv`) which has a
+  row for every site in the locations file, with a flag for remote sensing
+  visibility (`flag_RS_visible`), the HUC2 assignment (`huc2`), and, for every
+  RS-visible site, the extraction site crosswalk: the siteSR identifier of the
+  extraction site that represents it (`extraction_siteSR_id`), the number of
+  sites in the group (`n_sites_in_cluster`), the basis for the group
+  (`cluster_basis`), the distance to the extraction site
+  (`dist_to_extraction_site_m`), `flag_grouped_extraction`, and the NHD
+  assignment and shoreline flags at the extraction site (columns beginning with
+  `extraction_`), which describe the area summarized in GEE and apply to every
+  site in the group. See Section \@ref(site-grouping) for more information.
+
+- remote sensing scene-level metadata file(s) (e.g.
+  `siteSR_collated_metadata_LS89_v2026-10-29.csv`,
+  `siteSR_collated_metadata_LS457_v2026-10-29.csv`) which contain a subset of
+  columns of the scene-level metadata for each Landsat image within the siteSR
+  remote sensing data file. This can be joined to the remote sensing data using
+  the `sat_id` column. While we reduce the number of columns from the upstream
+  data during the remote sensing data file collation, we do not process the
+  metadata information further nor have suggested uses but rather encourage
+  users to use this metadata file for further data interpretation.
 
 ### Configuration Files {#setup-description}
 
@@ -458,23 +500,28 @@ siteSR_WQP relies on this configuration file to run specific profiles that
 determine what operations are being run. The file provides two configuration
 profiles: "default" and "admin_update".
 
--   "default" runs the pipeline using archived versions of datasets made with
-    specific {targets} groups within this workflow. In this setting, {targets}
-    groups -a- (collating locations from WQP, NWIS, and AquaMatch harmonization
-    pipeline), -b- (determining remote sensing visibility), and -c- (pulling the
-    Landsat record from GEE) are not run, but rather archived files are pulled
-    in to reduce run time.
+- "default" runs the pipeline using archived versions of datasets made with
+  specific {targets} groups within this workflow. In this setting, {targets}
+  groups -a- (collating locations from WQP, NWIS, and AquaMatch harmonization
+  pipeline), -b- (determining remote sensing visibility), and -c- (pulling the
+  Landsat record from GEE) are not run, but rather archived files are pulled in
+  to reduce run time.
 
--   "admin_update" is intended for use by ROSSyndicate members when updating
-    siteSR datasets and by default creates publicly-stable versions of the
-    siteSR dataset in Google Drive, and the Drive file identifiers are stored in
-    the AquaMatch_siteSR repository for external users. This configuration could
-    also be used by others to re-run the pipeline and wish to make changes to
-    the site location collation ({targets} group -a-), remote sensing visibility
-    thresholds ({targets} group -b-) or GEE implementation ({targets} group
-    -c-). This profile also sets `overlap_threshold`, the minimum percent of
-    buffer area that every pair of sites must share to be grouped into a single
-    extraction site (75 by default, see Section \@ref(site-grouping)).
+- "admin_update" is intended for use by ROSSyndicate members when updating
+  siteSR datasets and by default creates publicly-stable versions of the siteSR
+  dataset in Google Drive, and the Drive file identifiers are stored in the
+  AquaMatch_siteSR repository for external users. This configuration could also
+  be used by others to re-run the pipeline and wish to make changes to the site
+  location collation ({targets} group -a-), remote sensing visibility thresholds
+  ({targets} group -b-) or GEE implementation ({targets} group -c-). This
+  profile also sets `overlap_threshold`, the minimum percent of buffer area that
+  every pair of sites must share to be grouped into a single extraction site (75
+  by default, see Section \@ref(site-grouping)).
+
+The on/off settings (`compile_locations`, `run_pekel`, `run_GEE`, `run_QA`, and
+`share_to_Drive`), the version settings (`collated_site_version`,
+`pekel_gee_version`, and `qa_version`), and the combinations that are not
+allowed are described in the README and in `config.yml`.
 
 All repositories stored on the AquaMatch GitHub will contain files that link to
 versions of the data that the AquaMatch team has harmonized so that a local run
@@ -522,7 +569,6 @@ The siteSR folder structure is as follows:
             |-- WRS2_descending.shp
         |-- src
             |-- check_for_containment.R
-            |-- download_csvs_from_drive.R
             |-- format_yaml.R
             |-- get_WRS_pathrows.R
             |-- grab_locs.R
@@ -537,22 +583,29 @@ The siteSR folder structure is as follows:
             |-- check_if_fully_within_pr.R
             |-- cluster_sites_for_GEE.R
             |-- collate_csvs_from_drive.R
-            |-- download_csvs_from_drive.R
+            |-- make_crosswalk_examples.R
             |-- run_siteSR_per_pathrow.R
-            |-- split_combined_dswe.R
     |-- d_qa_stack.R
     |-- d_qa_stack
         |-- src
             |-- prep_LS_metadata_for_export.R
             |-- qa_and_document_LS.R
             |-- sort_qa_Landsat_data.R
+            |-- stream_arrow_chunks.R
+    |-- e_export_files.R
     |-- src
+        |-- check_download_only.R
+        |-- check_siteSR_config.R
+        |-- check_version_reuse.R
+        |-- download_csvs_from_drive.R
+        |-- download_drive_file.R
         |-- export_single_file.R
         |-- export_single_target.R
         |-- get_file_ids.R
+        |-- move_gee_folder_to_parent.R
+        |-- read_arrow_file.R
         |-- retrieve_data.R
         |-- retrieve_target.R
     |-- python
         |-- pySetup.R
-    
 ```

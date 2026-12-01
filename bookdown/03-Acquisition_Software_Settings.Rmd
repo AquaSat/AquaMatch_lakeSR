@@ -18,38 +18,40 @@ applicable.
 
 We recommend using the most recent release of R, R Studio, {targets} and all R
 packages used within the workflow. The most recent run of lakeSR and siteSR was
-completed using R version 4.5.0 [@rcoreteam2025] in R Studio 2025.05.0
+completed using R version 4.6.1 [@rcoreteam2025] in R Studio 2026.10.1
 [@positteam2023]. The table below lists the packages used across the lakeSR and
 siteSR workflow, versions used, and the associated citation.
 
 | R Package            | version  | citation                   |
 |----------------------|:--------:|----------------------------|
-| arrow                | 20.0.0.2 | @richardson2025            |
-| bookdown             |   0.43   | @xie2016; @xie2025         |
+| arrow                |  26.0.1  | @richardson2025            |
+| bookdown             |   0.47   | @xie2016; @xie2025         |
 | config               |  0.3.2   | @allaire2023               |
-| cowplot              |  1.1.3   | @wilke2024                 |
-| crew                 |  1.1.2   | @landau2025                |
-| curl                 |  8.0.0   | @ooms2025                  |
-| data.table           |  1.17.4  | @barrett2025               |
+| cowplot              |  1.2.0   | @wilke2024                 |
+| crew                 |  1.3.1   | @landau2025                |
+| curl                 |  8.1.0   | @ooms2025                  |
+| data.table           | 1.18.6.1 | @barrett2025               |
+| dataRetrieval        |  2.7.25  | @decicco2025               |
 | deming               |  1.4-1   | @therneau2024              |
-| ggrepel              |  0.9.6   | @slowikowski2024           |
-| ggthemes             |  5.1.0   | @arnold2024                |
-| googledrive          |  2.1.1   | @mcgowan2023               |
-| kableExtra           |  1.4.0   | @zhu2024                   |
+| ggrepel              |  0.9.8   | @slowikowski2024           |
+| ggthemes             |  5.2.0   | @arnold2024                |
+| googledrive          |  2.2.0   | @mcgowan2023               |
+| kableExtra           |  1.4.1   | @zhu2024                   |
 | hydrogeofetch        |  2.0.3   | @blodgett2023              |
-| polylabelr           |  0.3.0   | @larsson2024               |
+| polylabelr           |  1.0.0   | @larsson2024               |
 | RANN                 |  2.6.2   | @jefferis2024              |
-| reticulate           |  1.42.0  | @ushey2025                 |
-| rmapshaper           |  0.5.0   | @teucher2023               |
-| sf                   |  1.0-21  | @pebesma2018; @pebesma2023 |
-| tarchetypes          |  0.13.1  | @landau2021a               |
-| targets              |  1.11.3  | @landau2021                |
+| reticulate           |  1.46.0  | @ushey2025                 |
+| sf                   |  1.1-1   | @pebesma2018; @pebesma2023 |
+| stringi              |  1.8.9   | @gagolewski2022            |
+| tarchetypes          |  0.14.1  | @landau2021a               |
+| targets              |  1.12.0  | @landau2021                |
 | tidyverse            |  2.0.0   | @wickham2019               |
 | tigris               |  2.2.1   | @walker2025                |
+| tmap                 |  4.4.1   | @tennekes2018              |
 | USA.state.boundaries |  1.0.1   | @embry                     |
 | viridis              |  0.6.5   | @garnier2024               |
-| xml2                 |  1.3.8   | @wickham2025               |
-| yaml                 |  2.3.10  | @garbett2024               |
+| xml2                 |  1.6.0   | @wickham2025               |
+| yaml                 |  2.3.12  | @garbett2024               |
 
 ## {reticulate} Conda Environment
 

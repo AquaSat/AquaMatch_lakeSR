@@ -28,7 +28,7 @@ nonCONUS <- a_poi_with_flags %>%
 
 **Technical Note**
 
-This process is completed in the targets group `a_calculate_centers`. The
+This process is completed in the targets group `a_Calculate_Centers`. The
 primary output file is the lakeSR site file
 (`lakeSR_poi_with_flags_2026-10-20.csv`).
 
@@ -51,13 +51,11 @@ multiple satellite path-rows or tiles. For the lakeSR product, we summarize the
 Landsat data within a 120 meter radius of a defined location. For siteSR, we use
 a 200 meter buffer.
 
-AquaMatch products summarize data within a buffered area of unique locations
-primarily to reduce computation time versus aggregating the entire lake area and
-to reduce issues with lakes that lie within more than one WRS-2 path-row which
-would require additional data handling steps at both the remote sensing and
-post-hoc filter steps to provide consistent data summaries. This may mean that
-each waterbody has differing proportions of the area represented in the data
-summaries. Users may wish to consider total surface area of waterbodies
+Because AquaMatch products summarize data within a buffered area of unique
+locations, this may mean that each waterbody has differing proportions of the
+area represented in the data summaries (a location in a small waterbody would
+have a great proportion of surface represented in the summary than a location on
+a large waterbody). Users may wish to consider total surface area of waterbodies
 (provided in the lakeSR site file in the column `areasqkm`) when analyzing the
 remote sensing data.
 
@@ -65,25 +63,23 @@ remote sensing data.
 
 For lakeSR, we use the USGS National Hydrography Dataset (NHD) Best Resolution
 product [@usgeologicalsurvey] for all waterbodies in the United States and
-territories. The NHD Best Resolution data are distributed by HUC4 as
-GeoPackages through The National Map and provide complete coverage of the
-conterminous US (CONUS), Alaska, Hawaii, the Caribbean, and the Pacific
-territories from a single, consistent source. All HU4 GeoPackages available on
-The National Map are included in lakeSR. The list of HU4 GeoPackages, along
-with each file's last-modified date and ETag (a unique identifier of the file
-version), is recorded in a manifest file
-(`lakeSR_NHD_manifest_[centers_version].csv`) so that the exact source data used
-for each version of the lakeSR locations are documented. Each file is checked
-against the manifest at the time of download, and the workflow stops if a file
-has changed since the manifest was created.
+territories. The NHD Best Resolution data are distributed by HUC4 as GeoPackages
+through The National Map and provide complete coverage of the conterminous US
+(CONUS), Alaska, Hawaii, the Caribbean, and the Pacific territories from a
+single, consistent source. All HU4 GeoPackages available on The National Map are
+included in lakeSR. The list of HU4 GeoPackages, along with each file's
+last-modified date and ETag (a unique identifier of the file version), is
+recorded in a manifest file (`lakeSR_NHD_manifest_[centers_version].csv`) so
+that the exact source data used for each version of the lakeSR locations are
+documented. Each file is checked against the manifest at the time of download,
+and the workflow stops if a file has changed since the manifest was created.
 
 ```{r NHD-HUC4, echo=F, fig.cap="NHD HUC4 map for the United States and territories, courtesy of the USGS.", fig.alt="Drawing of the Continental United States with HUC2 boundaries indicated with thick red lines and HUC4 boundaries indcated with thinner red lines. Insets of HUC2 and HUC4 shown for Alaska, Hawaii, Caribbean Region, South Pacific Region."}
 knitr::include_graphics("https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/WBD_SubRegions_24x18.png")
 ```
 
 For every HUC4 in the United States and territories (Figure
-\@ref(fig:NHD-HUC4)), all waterbodies are limited to those with [NHD
-Waterbody
+\@ref(fig:NHD-HUC4)), all waterbodies are limited to those with [NHD Waterbody
 Subtypes](https://www.usgs.gov/ngp-standards-and-specifications/national-hydrography-dataset-nhd-data-dictionary-feature-classes)
 belonging to the following groups: 390 (lake/pond) and 436 (reservoir) that are
 at least 0.01 km^2^ (1 hectare) in area according to the area value provided in
@@ -112,10 +108,10 @@ Each waterbody is assigned a unique identifier, `lakeSR_id`, which is the
 waterbody's HUC4 and a sequential number within that HUC4 (e.g. `1019_25`).
 Within each HUC4, the sequential numbers are assigned in order of the NHD
 permanent identifier, so that the `lakeSR_id` can be reproduced from the source
-data. The `lakeSR_id` is the identifier used across all lakeSR data products.
-The NHD permanent identifier for each waterbody is provided in the `nhd_id`
-column of the lakeSR site file to link lakeSR locations to the NHD Best
-Resolution waterbody features.
+data as long as the NHD manifests are the same. The `lakeSR_id` is the
+identifier used across all lakeSR data products. The NHD permanent identifier
+for each waterbody is provided in the `nhd_id` column of the lakeSR site file to
+link lakeSR locations to the NHD Best Resolution waterbody features.
 
 ### Updates in AquaMatch
 
@@ -167,11 +163,10 @@ were derived from a point on surface.
 
 The POI is an acceptable proxy for deep lake conditions operating under the
 assumption that lake depth increases as distance from shore increases.
-Additionally, we did not compare the
-LimnoSat-US locations with AquaMatch_lakeSR locations (even for pseudonymous
-lakes) since the spatial extent of the polygons used do not share geometries and
-comparing locations between these products was outside of the scope of lakeSR at
-this time.
+Additionally, we did not compare the LimnoSat-US locations with AquaMatch_lakeSR
+locations (even for pseudonymous lakes) since the spatial extent of the polygons
+used do not share geometries and comparing locations between these products was
+outside of the scope of lakeSR at this time.
 
 ### Technical Implementation of lakeSR
 
@@ -185,19 +180,18 @@ and filtered for lake/ponds and reservoirs of at least 1 hectare in area or 4
 hectares for intermittent lake/ponds or reservoirs. The downloaded files are
 deleted once the POIs for the HUC4 have been calculated. After all HUC4s have
 been processed, waterbodies that occur in more than one HUC4 are reduced to a
-single record and the `lakeSR_id` is assigned (see Section
-\@ref(waterbodies)).
+single record and the `lakeSR_id` is assigned (see Section \@ref(waterbodies)).
 
 In order to accurately calculate distance-to-shore when using the
 `polylabelr::poi()` function as described in Section \@ref(waterbodies), each
 waterbody was converted to the proper Universal Transverse Mercator ("UTM")
 projection calculated from the center of the polygon's bounding box prior to
 applying the poi() function. Any invalid polygon geometries are repaired in the
-UTM projection using `sf::st_make_valid()`. By using the point-local UTM projection,
-we decrease distortion expected from any single coordinate reference system used
-to represent all of the locations from which we have lakes. The latitude and
-longitude values of the POI were transformed to decimal degrees in World
-Geodetic System 1984 (WGS84, EPSG:4326) from UTM easting and northing
+UTM projection using `sf::st_make_valid()`. By using the point-local UTM
+projection, we decrease distortion expected from any single coordinate reference
+system used to represent all of the locations from which we have lakes. The
+latitude and longitude values of the POI were transformed to decimal degrees in
+World Geodetic System 1984 (WGS84, EPSG:4326) from UTM easting and northing
 coordinates for use later in the workflow. Within the data presented in optical
 remote sensing products from AquaMatch, we do not currently flag reflectance
 data for possible bottom reflectance signals (that is, we do not signify whether
@@ -423,11 +417,11 @@ identifier, monitoring location identifier, WGS84 latitude and WGS84 longitude.
 Characters that cause issues in delimited files (double quotes and control
 characters, such as line breaks) are removed from the location identifiers and
 other text fields, and any sites that are duplicates after this cleaning are
-dropped. Across the WQP, NWIS, and the harmonization pipeline, there are currently
-`r format(nrow(a_sites_with_NHD_info), big.mark = ",")` sites in the United
-States and territories for which we attempt to create "stacks" of remote sensing
-data. A "stack" refers to all the remote sensing data available during a time
-period of interest at a single site.
+dropped. Across the WQP, NWIS, and the harmonization pipeline, there are
+currently `r format(nrow(a_sites_with_NHD_info), big.mark = ",")` sites in the
+United States and territories for which we attempt to create "stacks" of remote
+sensing data. A "stack" refers to all the remote sensing data available during a
+time period of interest at a single site.
 
 Every site in the WQP has a `MonitoringLocationTypeName` associated with it.
 Within siteSR there are
@@ -491,9 +485,9 @@ a_sites_with_NHD_info %>%
 For each siteSR location, we attempt to assign HUC8's by intersecting the
 location with the Watershed Boundary Dataset (WBD) HUC8 polygons, which are
 downloaded once using the {hydrogeofetch} [@blodgett2023] package in R (formerly
-{nhdplusTools}) rather than queried for each site. While there is a
-column (`HUCEightDigitCode`) provided with WQP sites query that attributes a
-HUC8 to sites, some of them are missing data (n =
+{nhdplusTools}) rather than queried for each site. While there is a column
+(`HUCEightDigitCode`) provided with WQP sites query that attributes a HUC8 to
+sites, some of them are missing data (n =
 `r a_sites_with_NHD_info %>% filter(source == "WQP" & is.na(HUCEightDigitCode)) %>% nrow(.)`)
 and some of them differ from those obtained using the reported location latitude
 and longitude and the WBD HUC8 polygons (n =
@@ -531,18 +525,18 @@ following code definitions:
 **NHD Waterbody Feature Assignment**
 
 Using the assigned HUC8 information, we assign waterbodies and flowlines to
-sites using the NHD Best Resolution files from The National Map
-[e.g. @usgeologicalsurvey], iterating by HUC4. The GeoPackage for each HUC4 is
+sites using the NHD Best Resolution files from The National Map [e.g.
+@usgeologicalsurvey], iterating by HUC4. The GeoPackage for each HUC4 is
 downloaded once and checked against a manifest recording the version of each
 file available at the time of the run, so that the NHD data used are known and
 reproducible. Distances and buffers are calculated in the local UTM zone of each
-HUC4. For all sites with a `harmonized_site_type` of Lake/Reservoir,
-Pond, Estuary or Other, we assign NHD ids to each point for the NHD waterbody
-feature it is contained by or the NHD feature it is closest to. The NHD
-waterbody layer has been filtered to only contain Lake, Ponds, Reservoirs, and
-Estuaries (NHD feature types 390, 436, 493) when performing this task. We flag
-(`flag_wb` "waterbody flag" in the siteSR site file) the results of this
-assignment as follows:
+HUC4. For all sites with a `harmonized_site_type` of Lake/Reservoir, Pond,
+Estuary or Other, we assign NHD ids to each point for the NHD waterbody feature
+it is contained by or the NHD feature it is closest to. The NHD waterbody layer
+has been filtered to only contain Lake, Ponds, Reservoirs, and Estuaries (NHD
+feature types 390, 436, 493) when performing this task. We flag (`flag_wb`
+"waterbody flag" in the siteSR site file) the results of this assignment as
+follows:
 
 > 0: point inside NHD waterbody feature polygon
 >
@@ -560,10 +554,11 @@ assignment as follows:
 
 For all points with a flag value of 0, 1, and 2, we provide the NHD identifier
 (`wb_nhd_id` in the siteSR site file) for the polygon the monitoring location is
-associated with (the NHD Best Resolution permanent identifier), for all points with a flag value of 1, 2, and 3, we provide the
-distance (in meters) to the nearest NHD waterbody (`dist_to_wb` in siteSR site
-file) of feature type 390, 436, or 493. For waterbodies with a flag of 0, we
-provide distance to shore (`dist_to_shore` in siteSR site file).
+associated with (the NHD Best Resolution permanent identifier), for all points
+with a flag value of 1, 2, and 3, we provide the distance (in meters) to the
+nearest NHD waterbody (`dist_to_wb` in siteSR site file) of feature type 390,
+436, or 493. For waterbodies with a flag of 0, we provide distance to shore
+(`dist_to_shore` in siteSR site file).
 
 We follow lakeSR's implementation of flags for shoreline proximity for these
 sites. For sites with a distance to shore value, we also provide a diagnostic
@@ -600,22 +595,22 @@ NHD waterbody features) (NHD feature types 460, 336, and 558). We flag
 > 2: point between GEE buffer distance and 500 meters from nearest NHD flowline
 > feature
 >
-> 3: point unable to be assigned to a NHD flowline for a stream/river/canal/ditch site
-> because distance to nearest NHD flowline feature \> 500 meters
+> 3: point unable to be assigned to a NHD flowline for a
+> stream/river/canal/ditch site because distance to nearest NHD flowline feature
+> \> 500 meters
 >
-> 4: point is a lake/reservoir/pond (defined by
-> harmonized_site_type) and is \> 500 meters away from nearest NHD flowline
-> feature. Estuary and Other sites more than 500 meters from a flowline retain
-> their flowline information and are not assigned a `flag_fl` value.
+> 4: point is a lake/reservoir/pond (defined by harmonized_site_type) and is \>
+> 500 meters away from nearest NHD flowline feature. Estuary and Other sites
+> more than 500 meters from a flowline retain their flowline information and are
+> not assigned a `flag_fl` value.
 >
 > 5: point does not have HUC8 assignment. No flowline assigned.
 
 For all points with a flag 0-3 we provide the NHD identifier (`fl_nhd_id` in the
 siteSR site file) for the flowline the monitoring location is associated with
-(permanent identifier from the NHD Best Resolution), for all
-points with a flag value of 0-4, we provide the distance (in meters) to the
-nearest NHD flowline (`dist_to_fl` in siteSR site file) of feature type 460,
-558, 336.
+(permanent identifier from the NHD Best Resolution), for all points with a flag
+value of 0-4, we provide the distance (in meters) to the nearest NHD flowline
+(`dist_to_fl` in siteSR site file) of feature type 460, 558, 336.
 
 **Multiple Intersecting NHD Features**
 
@@ -636,16 +631,16 @@ related to edge/shoreline contamination) and NHD common unique identifier
 available flags to assess uncertainty to those assignments or the buffered area
 relative to the site.
 
-In the current version of the site file, all sites are assigned using NHD Best Resolution. 
-Note that earlier versions of the siteSR site file (2025-06-04 and 2026-01-28)
-collate NHD Best Resolution permanent identifiers and NHDPlusV2 comid values
-into a column for waterbody features `wb_nhd_id` and one for flowline features
-`fl_nhd_id`. In those versions, the upstream source of the NHD data is noted in
-the `wb_nhd_source` and `fl_nhd_source` columns to allow users to know whether
-the value in the `wb_nhd_id` or `fl_nhd_id` columns is a NHD Best Resolution
-permanent identifier (NHDBestRes) or a NHDPlusV2 COMID (NHDPlusV2). These
-columns are not included in the current version, since all identifiers are NHD
-Best Resolution permanent identifiers.
+In the current version of the site file, all sites are assigned using NHD Best
+Resolution. Note that earlier versions of the siteSR site file (2025-06-04 and
+2026-01-28) collate NHD Best Resolution permanent identifiers and NHDPlusV2
+comid values into a column for waterbody features `wb_nhd_id` and one for
+flowline features `fl_nhd_id`. In those versions, the upstream source of the NHD
+data is noted in the `wb_nhd_source` and `fl_nhd_source` columns to allow users
+to know whether the value in the `wb_nhd_id` or `fl_nhd_id` columns is a NHD
+Best Resolution permanent identifier (NHDBestRes) or a NHDPlusV2 COMID
+(NHDPlusV2). These columns are not included in the current version, since all
+identifiers are NHD Best Resolution permanent identifiers.
 
 ### Assessing for remote sensing visibility
 
@@ -684,32 +679,31 @@ b_visible_sites %>%
 
 ### Grouping sites to reduce redundant extraction {#site-grouping}
 
-Many siteSR sites are very close to one another, so that extracting Landsat
-data at each of them repeats the same pixels many times in GEE. To reduce this
+Many siteSR sites are very close to one another, so that extracting Landsat data
+at each of them repeats the same pixels many times in GEE. To reduce this
 redundant compute, we group the sites deemed visible by remote sensing, after
-the visibility assessment and before the GEE data acquisition, and send only
-one site per group (the "extraction site") to GEE. This is orchestrated in the
+the visibility assessment and before the GEE data acquisition, and send only one
+site per group (the "extraction site") to GEE. This is orchestrated in the
 {targets} group `c_siteSR_stack`.
 
 Sites are grouped when both of the following are true:
 
--   *Buffer overlap.* The GEE buffers (200 m radius) of **every pair** of sites
-    in the group overlap by at least 75% of the buffer area. For two equal-radius
-    circles, overlap depends only on the distance between their centers, so a
-    75% overlap of a 200 m buffer corresponds to sites that are within
-    approximately 79 m of each other. The overlap threshold is set with
-    `overlap_threshold` in the `admin_update` profile of `config.yml`. Because
-    every pair must meet the threshold, no site in a group overlaps another by
-    less than the threshold (grouping sites by their distance to a single site
-    would allow the sites at either edge of a group to overlap by less).
--   *Same NHD feature or site type.* Lake/Reservoir and Pond sites must be
-    attributed to the same NHD waterbody (`wb_nhd_id`) and Stream and
-    Ditch/Canal sites must be attributed to the same NHD flowline
-    (`fl_nhd_id`), regardless of the value of `flag_wb` or `flag_fl`. Lake/Reservoir,
-    Pond, Stream, and Ditch/Canal sites that were not able to be attributed to an
-    NHD feature are not grouped. Estuary and Other sites, which are
-    less consistently attributed to NHD features, are grouped with sites of the
-    same `harmonized_site_type`.
+- *Buffer overlap.* The GEE buffers (200 m radius) of **every pair** of sites in
+  the group overlap by at least 75% of the buffer area. For two equal-radius
+  circles, overlap depends only on the distance between their centers, so a 75%
+  overlap of a 200 m buffer corresponds to sites that are within approximately
+  79 m of each other. The overlap threshold is set with `overlap_threshold` in
+  the `admin_update` profile of `config.yml`. Because every pair must meet the
+  threshold, no site in a group overlaps another by less than the threshold
+  (grouping sites by their distance to a single site would allow the sites at
+  either edge of a group to overlap by less).
+- *Same NHD feature or site type.* Lake/Reservoir and Pond sites must be
+  attributed to the same NHD waterbody (`wb_nhd_id`) and Stream and Ditch/Canal
+  sites must be attributed to the same NHD flowline (`fl_nhd_id`), regardless of
+  the value of `flag_wb` or `flag_fl`. Lake/Reservoir, Pond, Stream, and
+  Ditch/Canal sites that were not able to be attributed to an NHD feature are
+  not grouped. Estuary and Other sites, which are less consistently attributed
+  to NHD features, are grouped with sites of the same `harmonized_site_type`.
 
 Groups are formed by ordering sites in space and, beginning with the first site
 that is not yet in a group, adding neighboring sites that meet the criteria
@@ -743,19 +737,19 @@ number of sites in the group (`n_sites_in_cluster`), the basis for the grouping
 (`cluster_basis`: waterbody, flowline, location_and_type, or unclustered), and
 the distance of the site to the extraction site in meters
 (`dist_to_extraction_site_m`). The remote sensing data files contain data only
-for extraction sites. We provide the data this way, rather than duplicating
-the data for every site in a group, to limit the size of the data files.
+for extraction sites. We provide the data this way, rather than duplicating the
+data for every site in a group, to limit the size of the data files.
 
 Two considerations when using the data:
 
--   Sites in a group are within approximately 79 m of the extraction site,
-    but their buffers are not identical. Surface reflectance and temperature
-    summaries from the extraction site are representative of the other sites'
-    buffers, not exact summaries of them.
--   The path-row containment check for a site's buffer is applied to the
-    extraction site. The buffer for another site in a group may be completely
-    contained by a path-row that does not completely contain the buffer of the
-    extraction site, in which case that site has no data from that path-row.
+- Sites in a group are within approximately 79 m of the extraction site, but
+  their buffers are not identical. Surface reflectance and temperature summaries
+  from the extraction site are representative of the other sites' buffers, not
+  exact summaries of them.
+- The path-row containment check for a site's buffer is applied to the
+  extraction site. The buffer for another site in a group may be completely
+  contained by a path-row that does not completely contain the buffer of the
+  extraction site, in which case that site has no data from that path-row.
 
 #### Grouping examples {#site-grouping-examples}
 
@@ -794,7 +788,7 @@ example. NHD Best Resolution waterbodies (labeled in italics by name or, if
 unnamed, by type) and flowlines are shown in blue.
 
 Figure \@ref(fig:overlap-illustration) shows the grouping distance: 200 m
-buffers whose centers are ~79 m apart overlap by 75% of their area.
+buffers whose centers are \~79 m apart overlap by 75% of their area.
 
 ```{r overlap-illustration, fig.cap = "Two 200 m GEE buffers (dashed circles) with centers ~79 m apart, the maximum grouping distance. The overlap (shaded) is 75% of the buffer area.", fig.alt = "Two overlapping circles of 200 m radius whose centers are about 79 meters apart. The lens-shaped intersection is shaded orange and covers most of each circle.", fig.height = 3, fig.width = 4.5}
 r <- 200
@@ -833,9 +827,9 @@ map_crosswalk_example(cwx$largest_waterbody)
 ```
 
 **Sites in a waterbody.** Sites in the same part of a waterbody are grouped,
-while sites that are more than ~79 m apart remain separate. The ungrouped site
-(purple) in Figure \@ref(fig:waterbody-example) is too far from any other site to
-be grouped.
+while sites that are more than \~79 m apart remain separate. The ungrouped site
+(purple) in Figure \@ref(fig:waterbody-example) is too far from any other site
+to be grouped.
 
 ```{r waterbody-example, fig.cap = map_cap(cwx$waterbody, "A single waterbody (dark outline):"), fig.alt = "A map of a lake with orange diamonds, each inside a dashed 200 meter circle and labeled with the number of sites it represents, and one purple triangle. White dots connected to the diamonds by gray lines are the sites grouped with each.", fig.height = crosswalk_fig_height(cwx$waterbody, 6.5), fig.width = 6.5}
 map_crosswalk_example(cwx$waterbody)
@@ -862,18 +856,19 @@ map_crosswalk_example(cwx$flowline, color_context = TRUE)
 extraction sites
 (`r format(sum(cwx_sum$cluster_sizes$n_sites_in_cluster == 1), big.mark = ",")`)
 are not grouped with any other site. Many have close neighbors, but are
-attributed to different NHD features or are more than ~79 m away (Figure
+attributed to different NHD features or are more than \~79 m away (Figure
 \@ref(fig:singleton-example)).
 
 ```{r singleton-example, fig.cap = "Ungrouped sites (purple triangles) near other sites. The buffers overlap, but the sites are attributed to different NHD features or are too far apart to be grouped.", fig.alt = "A map of a stream flowing into a wide waterbody with many purple triangles, each in a dashed 200 meter circle that overlaps its neighbors. A few orange diamonds with small numbers mark groups of two to four sites.", fig.height = crosswalk_fig_height(cwx$singletons, 6), fig.width = 6}
 map_crosswalk_example(cwx$singletons)
 ```
 
-**Across all sites.** `r round(100 * mean(cwx_sum$distances$dist_to_extraction_site_m == 0), 0)`%
-of the sites that are not sent to GEE are at the exact location of their
-extraction site, and none is farther than
-`r max(cwx_sum$distances$dist_to_extraction_site_m)` m
-(Figure \@ref(fig:grouping-summary)). Reductions by site type are in Table
+**Across all sites.**
+`r round(100 * mean(cwx_sum$distances$dist_to_extraction_site_m == 0), 0)`% of
+the sites that are not sent to GEE are at the exact location of their extraction
+site, and none is farther than
+`r max(cwx_sum$distances$dist_to_extraction_site_m)` m (Figure
+\@ref(fig:grouping-summary)). Reductions by site type are in Table
 \@ref(tab:grouping-by-type).
 
 ```{r grouping-summary, fig.cap = "Summary of the siteSR site grouping. (a) Number of extraction sites by the number of sites they represent (20+ combined). (b) Distance between each grouped site and its extraction site; sites at the same location as the extraction site are at 0 m.", fig.alt = "Two-panel figure. The left panel is a bar chart on a log scale showing that most extraction sites represent one site, with fewer representing two, three and more sites. The right panel is a histogram of the distance of grouped sites to their extraction site, showing a large bar at zero meters and a tail that ends at about 79 meters.", fig.height = 3.5, fig.width = 7}

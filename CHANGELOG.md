@@ -186,6 +186,21 @@ as an opportunity to fix other smaller issues throughout the workflow.
   files are downloaded (previously the sorted .csv files were downloaded too,
   but nothing used them).
 
+#### Handoffs (-e-)
+- **All handoff coefficients differ from the previous release**: they are
+  calculated from the v2026-10-29 lakeSR files, so they reflect the new
+  locations (all missions) and the Landsat 8/9 aerosol mask fix (see Fixed),
+  as well as the Roy and Gardner handoff fixes below.
+- **Create efficiencies in the handoff match and quantile targets**
+  (`e_calculate_handoffs.R`, `e_calculate_handoffs/src/`): only the columns
+  used and the rows that pass the quality filters (and, for matches, that fall
+  within the dates both missions have data) are loaded from the lakeSR files.
+  The match targets (`e_*_matches`) now contain only `lakeSR_id` and each
+  mission's `date`, `sat_id`, and median band columns, and are stored as
+  parquet rather than rds. The matched pairs are identical to before; for
+  Landsat 5/7, peak memory dropped from ~84 GB to ~14 GB and run time from
+  ~5 to ~1 minute per DSWE type.
+
 #### Whole pipeline
 - **`update_and_share` is replaced by `run_QA` and `share_to_Drive`**
   (`config.yml`, `_targets.R`, `src/check_lakeSR_config.R`, all group files):
@@ -380,6 +395,16 @@ as an opportunity to fix other smaller issues throughout the workflow.
   calculation. This impacted 42 lines of the handoff csv file.
   - All DSWE1 Roy handoff coefficients and diagnostic figures were
     recalculated as a result; values differ from the previous release.
+- **Gardner handoff quantiles used each mission's full record, not the
+  overlap period** (`e_calculate_handoffs/src/get_quantile_values.R`): the
+  date filter was never applied, so the quantiles (and the minimum years of
+  data required per site) used every date in each mission's lakeSR file. For
+  example, the Landsat 7 quantiles for the Landsat 7/8 handoff used 13.7
+  million rows instead of the 2.3 million from 2013-02-11 to 2022-04-16.
+  Surface temperature quantiles were also not filtered for scene-level cloud
+  cover or the temperature min/max flags; they now use the same filters as
+  the optical bands.
+  - This affects all Gardner handoff coefficients and diagnostic figures.
 - **The -e- match and quantile targets could start before the metadata
   exports were written or downloaded** (`e_calculate_handoffs.R`):
   `get_matches()` and `get_quantile_values()` read the metadata exports by

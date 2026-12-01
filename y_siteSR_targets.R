@@ -27,8 +27,8 @@ if (config::get(config = general_config)$update_bookdown) {
     
     tar_file_read(
       name = a_sites_Drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "a_compile_sites/out/all_site_locations_drive_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "a_compile_sites/out/all_site_locations_drive_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -53,8 +53,8 @@ if (config::get(config = general_config)$update_bookdown) {
     
     tar_file_read(
       name = a_sites_with_NHD_drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "a_compile_sites/out/sites_with_NHD_drive_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "a_compile_sites/out/sites_with_NHD_drive_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -80,8 +80,8 @@ if (config::get(config = general_config)$update_bookdown) {
     # load visible sites
     tar_file_read(
       name = b_visible_site_Drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "b_determine_RS_visibility/out/visible_site_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "b_determine_RS_visibility/out/visible_site_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -108,8 +108,8 @@ if (config::get(config = general_config)$update_bookdown) {
     # workflow was run with `run_GEE: TRUE`)
     tar_file_read(
       name = c_crosswalk_examples_Drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "c_siteSR_stack/out/crosswalk_examples_drive_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "c_siteSR_stack/out/crosswalk_examples_drive_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),

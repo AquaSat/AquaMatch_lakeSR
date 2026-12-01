@@ -13,7 +13,7 @@ inaccessibility location which is meant to represent conditions at a given
 waterbody at a location far from shore (identified by its `lakeSR_id`, see
 Section \@ref(locs-data-acq)). This data product contains "full stacks" of
 the Landsat Collection 2 record - that is, all summarized Landsat data available
-within GEE (through 2024-12-31) from all Landsat missions that met our
+within GEE (through 2026-10-15) from all Landsat missions that met our
 within-image QA criteria.
 
 The siteSR data product is similar, but is acquired at unique sampling locations
@@ -65,7 +65,7 @@ this example, location 1 would be extracted for both path-row 1 and 2, location
     extents. The code below is an example of this type of filtering that occurs
     per mission as we run a path-row extraction, where we once clipped the stack
     to the AOI of the path-row instead of filtering for the path-row itself.
-    Example below is from code at line 863 in the file
+    Example below is adapted from the file
     `b_pull_Landsat_SRST_poi/py/run_GEE_per_pathrow.py` within the lakeSR
     repository.
 
@@ -154,8 +154,9 @@ this example, location 1 would be extracted for both path-row 1 and 2, location
     indicate that a path-row acquisition had an error and was not completed
     within GEE. If a task fails (e.g. has an error when running), the task will
     be documented within the workflow in the file
-    `b_pull_Landsat_SRST_poi/out/GEE_failed_tasks_vRUN_DATE.txt`, where
-    “RUN_DATE” is the date noted in the `GEE_config.yml` file. While this rarely
+    `b_pull_Landsat_SRST_poi/out/GEE_task_errors_vRUN_DATE.csv`, where
+    “RUN_DATE” is the `run_date` noted in the GEE configuration file
+    (`b_pull_Landsat_SRST_poi/config_files/config_poi.yml`). While this rarely
     occurs, without checking the task history in GEE a user would not know if
     there were path-row acquisitions that failed.
 
@@ -200,8 +201,9 @@ the pipeline.
 If you wish to make changes to any processes that are not indicated in the
 config file (using a different set of lakes/source files, remote sensing masking
 procedures, summary statistics, QAQC filtering, mission handoff corrections,
-etc.) we encourage you to do so. Just remember, this pipeline takes days to run
-due to the bottleneck when submitting tasks to GEE. If you wish to extract
+etc.) we encourage you to do so. Just remember, the GEE pull in this pipeline
+can take a month or more to run due to Earth Engine compute quotas (see Section
+\@ref(payload-handling)). If you wish to extract
 remote sensing data for specific locations in a lake, we encourage you to look
 to our [siteSR data product](https://github.com/AquaSat/AquaMatch_siteSR_WQP)
 which is more suited to extracting data of that nature. Please note, calculating
@@ -468,7 +470,7 @@ by the realistic value mask.
 See the formal metadata for full definitions of these columns, which are stored
 alongside the remote sensing summaries in the lakeSR and siteSR output files
 (one feather file per Landsat mission, e.g.
-`lakeSR_Landsat9_DSWE1_2025-06-04.feather`,
+`lakeSR_Landsat9_DSWE1_2026-10-29.feather`,
 `siteSR_Landsat4_DSWE1_2025-06-06.feather`).
 
 ## Payload handling {#payload-handling}

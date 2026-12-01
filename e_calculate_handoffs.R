@@ -31,8 +31,9 @@ e_calculate_handoffs <- list(
   # subset LS 4/5/7/8/9 for Roy adapted handoff date range -----------------------
   
   # the Landsat records are still too large to collate in targets (even using
-  # data.table), so here, we're subsetting by date range and returning the 
-  # 1-99 quantiles to keep things efficient with targets. This is the adapted
+  # data.table), so here, we're subsetting by date range (only rows in the
+  # date range are loaded) and returning the 1-99 quantiles to keep things
+  # efficient with targets. This is the adapted
   # Roy et al 2016 method used in Gardner et al (Color of Rivers)
   
   tar_target(
@@ -226,7 +227,8 @@ e_calculate_handoffs <- list(
   # 2016 method
   
   # these are too large to do both dswe at the same time, so break out into indiv
-  # matches per dswe type:
+  # matches per dswe type. Matches are stored as parquet files, which are much
+  # faster to write and read than the default rds:
   
   tar_target(
     name = e_LS45_DSWE1_matches,
@@ -239,6 +241,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat4", late_LS_mission = "Landsat5")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -253,6 +256,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat5", late_LS_mission = "Landsat7")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -267,6 +271,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat7", late_LS_mission = "Landsat8")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -281,6 +286,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat8", late_LS_mission = "Landsat9")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -296,6 +302,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat4", late_LS_mission = "Landsat5")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -310,6 +317,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat5", late_LS_mission = "Landsat7")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -324,6 +332,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat7", late_LS_mission = "Landsat8")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -338,6 +347,7 @@ e_calculate_handoffs <- list(
                   early_LS_mission = "Landsat8", late_LS_mission = "Landsat9")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -422,7 +432,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -438,7 +448,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -454,7 +464,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -470,7 +480,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ), 
   
@@ -486,7 +496,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -502,7 +512,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -518,7 +528,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -534,7 +544,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
