@@ -40,8 +40,8 @@ export_single_target <- function(target, drive_path, google_email,
   file_local_path <- tempfile(fileext = file_type)
   
   if (file_type == ".feather") {
-    write_feather(x = target,
-                  path = file_local_path)
+    write_ipc_file(x = target,
+                   sink = file_local_path)
   } 
   if (file_type == ".rds") {
     write_rds(x = target,

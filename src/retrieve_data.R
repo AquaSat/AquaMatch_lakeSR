@@ -13,8 +13,8 @@
 #' @param google_email A string containing the gmail address to use for
 #' Google Drive authentication.
 #' 
-#' @param file_type A string giving the file extension to be used. (".rds" or 
-#' ".feather")
+#' @param file_type A string giving the file extension of the files (".rds",
+#' ".feather", or ".parquet"). Not used to select files.
 #' 
 #' @param version_date A string containing a date in the format YYYY-MM-DD that 
 #' should be used to identify the correct file version on Google Drive.
