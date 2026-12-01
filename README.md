@@ -2,9 +2,13 @@
 
 Repository to acquire, collate, and baseline QAQC Landsat Collection 2 Surface 
 Reflectance Product for all lakes/reservoirs/impoundments \>1ha in the United States
-and Territories. This workflow is part of the AquaMatch dataset, an updated version
-of [AquaSat](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019WR024883) 
-with more robust QAQC measures and added documentation and modularity. 
+and Territories. This workflow is part of the [AquaMatch data products](https://github.com/AquaSat), 
+an updated version of [AquaSat](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019WR024883) 
+with more robust QAQC measures, added documentation, and modularity. 
+
+If you do not need to re-run any portion of this workflow, please refer to the 
+[AquaMatchr](https://github.com/AquaSat/AquaMatchr) package for streamlined data 
+access and functionality across the suite of AquaMatch data products.
 
 The code in this repository is covered by the MIT use license. We request that 
 all downstream uses of this work be available to the public when possible.
@@ -14,9 +18,9 @@ Repository contact: B Steele (b dot steele at colostate dot edu)
 
 ## Running the Pipeline
 
-All users to walk through the `run_targets.Rmd` script to run this
-pipeline. This script walks through important configuration and authentication 
-steps necessary to successfully run the pipeline. 
+All users should use the `run_targets.Rmd` script to run this
+pipeline. This script checksimportant configuration and authentication 
+settings necessary to successfully run the pipeline. 
 
 
 ## Configuration and Computing Resources
@@ -86,14 +90,13 @@ month) or Community (150 EECU-hours per month) tiers.
 
 ### Storage
 
-File sizes below are from the v2026-10-29 GEE run and v2026-10-20 QA version.
-The collated files are zstd-compressed .parquet files, which are ~36% smaller
+File sizes below are from the v2026-10-29 GEE run and v2026-10-29 QA version.
+The intermediary collated files are zstd-compressed .parquet files, which are ~36% smaller
 than the lz4-compressed .feather files used before v2026-10-29, with no change
-to the data (the collated files of earlier versions can still be downloaded 
-and used). The lakeSR files are .feather files, as published in the EDI data
+to the data. The final lakeSR files are delivered as .feather files, as published in the initial EDI data
 release. No intermediate files are kept: the -c- group downloads the raw GEE 
 files one at a time and deletes each once its rows are collated, and the -d-
-group writes the QA'd data straight into the lakeSR files.
+group writes the QA'd data straight into the final lakeSR files.
 
 | Files | Size | Local folder | On Google Drive |
 |---|---|---|---|
@@ -116,14 +119,8 @@ Storage needed for common uses of the pipeline:
 Download and upload times depend on your internet connection: for example, 
 the 303 GB of raw GEE exports take ~1.5 h at 500 Mbps and ~7 h at 100 Mbps.
 
-Once you are done changing the QA steps, the collated files 
-(`c_collate_Landsat_data/mid/`) can be deleted to save space. If the QA steps 
-are run again after that, first run 
-`tar_invalidate(c(c_make_collated_metadata, c_make_collated_point_files))` 
-(with `run_GEE: TRUE`; the raw files are downloaded and collated again) or 
-`tar_invalidate(c_download_drive_files)` (with `run_GEE: FALSE`; the collated 
-files are downloaded again), since {targets} expects the files to still be 
-there.
+After you have run the QA steps (if `run_QA: TRUE` in config.yml), the collated files 
+(`c_collate_Landsat_data/mid/`) can be deleted to save space. 
 
 
 ## Targets Architecture
@@ -142,7 +139,7 @@ This {targets} list calculates the "Point of Inaccessibility", also known as the
 Chebyshev center, for all lakes/reservoirs greater than 1ha in surface area 
 (4ha for intermittent lakes/reservoirs) in the USGS National Hydrography Dataset
 (NHD) Best Resolution product using the `poi()` function in the {polylabelr} 
-package. The NHD Best Resolution HU4 GeoPackages are downloaded directly from 
+package. The NHD Best Resolution HUC4 GeoPackages are downloaded directly from 
 The National Map. The list of files, with each file's last-modified date and 
 ETag, is saved as a manifest (`a_Calculate_Centers/out/lakeSR_NHD_manifest_[centers_version].csv`)
 to document the exact source data for each centers version. Each waterbody is 
@@ -180,7 +177,7 @@ branch in `b_eeRun_poi`. There are just under 800 path rows executed in this
 target. Anecdotally speaking, processing time is often defined by the number of
 queued tasks globally, so weekends and nights are often periods of quicker
 processing than weekday during business hours. As written for data publication, 
-the full run took about a month in 2026 because of Earth Engine's noncommercial
+the full run took about more than one month in 2026 because of Earth Engine's noncommercial
 compute quota (7-10 days in 2025, before the quota tiers); see "Earth Engine 
 compute (EECU)" above.
 
@@ -267,4 +264,10 @@ purposes only and does not imply endorsement by the U.S. Government.
 
 ## Disclaimer
 
-Unless otherwise stated, all data, metadata and related materials are considered to satisfy the quality standards relative to the purpose for which the data were collected. Although these data and associated metadata have been reviewed for accuracy and completeness and approved for release by the U.S. Geological Survey (USGS), no warranty expressed or implied is made regarding the display or utility of the data for other purposes, nor on all computer systems, nor shall the act of distribution constitute any such warranty.
+Unless otherwise stated, all data, metadata and related materials are considered 
+to satisfy the quality standards relative to the purpose for which the data were 
+collected. Although these data and associated metadata have been reviewed for 
+accuracy and completeness and approved for release by the U.S. Geological Survey 
+(USGS), no warranty expressed or implied is made regarding the display or utility 
+of the data for other purposes, nor on all computer systems, nor shall the act of 
+distribution constitute any such warranty.
