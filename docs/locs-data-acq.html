@@ -23,7 +23,7 @@
 <meta name="author" content="ROSSyndicate" />
 
 
-<meta name="date" content="2026-08-18" />
+<meta name="date" content="2026-12-02" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -199,7 +199,8 @@ div.csl-indent {
 <li class="chapter" data-level="3.2.1" data-path="locs-data-acq.html"><a href="locs-data-acq.html#rs-vis"><i class="fa fa-check"></i><b>3.2.1</b> Harmonizing siteSR site types</a></li>
 <li class="chapter" data-level="3.2.2" data-path="locs-data-acq.html"><a href="locs-data-acq.html#fl-wb-assignment"><i class="fa fa-check"></i><b>3.2.2</b> Assignment of NHD flowline and waterbodies</a></li>
 <li class="chapter" data-level="3.2.3" data-path="locs-data-acq.html"><a href="locs-data-acq.html#assessing-for-remote-sensing-visibility"><i class="fa fa-check"></i><b>3.2.3</b> Assessing for remote sensing visibility</a></li>
-<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.4</b> siteSR updates in AquaMatch</a></li>
+<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#site-grouping"><i class="fa fa-check"></i><b>3.2.4</b> Grouping sites to reduce redundant extraction</a></li>
+<li class="chapter" data-level="3.2.5" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.5</b> siteSR updates in AquaMatch</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="4" data-path="software-settings.html"><a href="software-settings.html"><i class="fa fa-check"></i><b>4</b> Satellite Data Acquisition Software and Settings</a>
@@ -248,7 +249,7 @@ div.csl-indent {
 <li class="chapter" data-level="7.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#raw-lakesr"><i class="fa fa-check"></i><b>7.1</b> Raw lakeSR &amp; siteSR stack collation</a></li>
 <li class="chapter" data-level="7.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#post-hoc-filters"><i class="fa fa-check"></i><b>7.2</b> Post-hoc filters</a>
 <ul>
-<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-truncation"><i class="fa fa-check"></i><b>7.2.1</b> Data Truncation</a></li>
+<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-rounding"><i class="fa fa-check"></i><b>7.2.1</b> Data Rounding</a></li>
 <li class="chapter" data-level="7.2.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-4-qa-summary"><i class="fa fa-check"></i><b>7.2.2</b> Landsat 4 QA Summary</a></li>
 <li class="chapter" data-level="7.2.3" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-5-qa-summary"><i class="fa fa-check"></i><b>7.2.3</b> Landsat 5 QA Summary</a></li>
 <li class="chapter" data-level="7.2.4" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-7-qa-summary"><i class="fa fa-check"></i><b>7.2.4</b> Landsat 7 QA Summary</a></li>
@@ -286,9 +287,9 @@ div.csl-indent {
 <div id="locs-data-acq" class="section level1 hasAnchor" number="3">
 <h1><span class="header-section-number">3</span> Locations of Data Acquisition<a href="locs-data-acq.html#locs-data-acq" class="anchor-section" aria-label="Anchor link to header"></a></h1>
 <p><strong>Technical Note</strong></p>
-<p>This process is completed in the targets group <code>a_calculate_centers</code>. The
+<p>This process is completed in the targets group <code>a_Calculate_Centers</code>. The
 primary output file is the lakeSR site file
-(<code>lakeSR_poi_with_flags_2025-02-12.csv</code>).</p>
+(<code>lakeSR_poi_with_flags_2026-10-20.csv</code>).</p>
 <p><strong>Background</strong></p>
 <p>As noted in the Introduction (Section <a href="index.html#introduction">1</a>), for the purposes of
 AquaMatch, surface reflectance and surface temperature data are acquired at
@@ -306,35 +307,35 @@ is computationally impractical for most large lakes, especially those that cross
 multiple satellite path-rows or tiles. For the lakeSR product, we summarize the
 Landsat data within a 120 meter radius of a defined location. For siteSR, we use
 a 200 meter buffer.</p>
-<p>AquaMatch products summarize data within a buffered area of unique locations
-primarily to reduce computation time versus aggregating the entire lake area and
-to reduce issues with lakes that lie within more than one WRS-2 path-row which
-would require additional data handling steps at both the remote sensing and
-post-hoc filter steps to provide consistent data summaries. This may mean that
-each waterbody has differing proportions of the area represented in the data
-summaries. Users may wish to consider total surface area of waterbodies
+<p>Because AquaMatch products summarize data within a buffered area of unique
+locations, this may mean that each waterbody has differing proportions of the
+area represented in the data summaries (a location in a small waterbody would
+have a great proportion of surface represented in the summary than a location on
+a large waterbody). Users may wish to consider total surface area of waterbodies
 (provided in the lakeSR site file in the column <code>areasqkm</code>) when analyzing the
 remote sensing data.</p>
 <div id="waterbodies" class="section level2 hasAnchor" number="3.1">
 <h2><span class="header-section-number">3.1</span> Waterbodies Included in lakeSR<a href="locs-data-acq.html#waterbodies" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>For lakeSR, we use the NHDPlusV2 dataset for lakes within the conterminous US
-using the {nhdplusTools} R package <span class="citation">(Blodgett and Johnson 2023)</span> and the NHD Best Resolution
-<span class="citation">(e.g. US Geological Survey 2023b)</span> data through The National Map for lakes outside of
-the extent of the conterminous US. Two versions are used because NHDPlusV2
-waterbodies are not available outside of CONUS (oCONUS). The NHD Best Resolution
-data are of slightly higher resolution relative to NHDPlusV2 and are complete
-and available for all states and territories oCONUS. All waterbody polygons were
-downloaded and processed on 2025-02-12 by HUC4 using the most
-updated version available at the time of download.</p>
-<div class="figure"><span style="display:block;" id="fig:NHDPlusV2-HUC4"></span>
+<p>For lakeSR, we use the USGS National Hydrography Dataset (NHD) Best Resolution
+product <span class="citation">(US Geological Survey 2023b)</span> for all waterbodies in the United States and
+territories. The NHD Best Resolution data are distributed by HUC4 as GeoPackages
+through The National Map and provide complete coverage of the conterminous US
+(CONUS), Alaska, Hawaii, the Caribbean, and the Pacific territories from a
+single, consistent source. All HU4 GeoPackages available on The National Map are
+included in lakeSR. The list of HU4 GeoPackages, along with each file’s
+last-modified date and ETag (a unique identifier of the file version), is
+recorded in a manifest file (<code>lakeSR_NHD_manifest_[centers_version].csv</code>) so
+that the exact source data used for each version of the lakeSR locations are
+documented. Each file is checked against the manifest at the time of download,
+and the workflow stops if a file has changed since the manifest was created.</p>
+<div class="figure"><span style="display:block;" id="fig:NHD-HUC4"></span>
 <img src="https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/WBD_SubRegions_24x18.png" alt="Drawing of the Continental United States with HUC2 boundaries indicated with thick red lines and HUC4 boundaries indcated with thinner red lines. Insets of HUC2 and HUC4 shown for Alaska, Hawaii, Caribbean Region, South Pacific Region."  />
 <p class="caption">
 Figure 3.1: NHD HUC4 map for the United States and territories, courtesy of the USGS.
 </p>
 </div>
 <p>For every HUC4 in the United States and territories (Figure
-<a href="locs-data-acq.html#fig:NHDPlusV2-HUC4">3.1</a>), all waterbodies are limited to those with <a href="https://www.usgs.gov/ngp-standards-and-specifications/national-hydrography-dataset-nhd-data-dictionary-feature-classes">NHD
-Waterbody
+<a href="locs-data-acq.html#fig:NHD-HUC4">3.1</a>), all waterbodies are limited to those with <a href="https://www.usgs.gov/ngp-standards-and-specifications/national-hydrography-dataset-nhd-data-dictionary-feature-classes">NHD Waterbody
 Subtypes</a>
 belonging to the following groups: 390 (lake/pond) and 436 (reservoir) that are
 at least 0.01 km<sup>2</sup> (1 hectare) in area according to the area value provided in
@@ -345,13 +346,25 @@ of the waterbody is assigned to an intermittent category (39001, 39005, 39006,
 reduce processing time when extracting data from GEE assuming that intermittent
 waterbodies smaller than 4 hectares would not normally be “visible” in remote
 sensing images (see Section <a href="locs-data-acq.html#rs-vis">3.2.1</a>). This filtering resulted in
-729,941 waterbodies included in our
-dataset, including 313,248 oCONUS
+1,102,446 waterbodies included in our
+dataset, including 416,721 oCONUS
 waterbodies. This is a
-1,185
+1,841
 percent increase over the 56,792 lakes included in the original AquaSat product.</p>
+<p>Waterbodies that cross HUC4 boundaries are included in the GeoPackage of each
+HUC4 they intersect. These waterbodies are retained once, assigned to the HUC4
+that matches the first four digits of the waterbody’s reach code when available,
+otherwise to the lowest-numbered HUC4.</p>
 <p>For each waterbody, the pole of inaccessibility (see Section <a href="locs-data-acq.html#poi">3.1.2</a>) and
 distance-to-shore radius was calculated using the <code>polylabelr::poi()</code> function.</p>
+<p>Each waterbody is assigned a unique identifier, <code>lakeSR_id</code>, which is the
+waterbody’s HUC4 and a sequential number within that HUC4 (e.g. <code>1019_25</code>).
+Within each HUC4, the sequential numbers are assigned in order of the NHD
+permanent identifier, so that the <code>lakeSR_id</code> can be reproduced from the source
+data as long as the NHD manifests are the same. The <code>lakeSR_id</code> is the
+identifier used across all lakeSR data products. The NHD permanent identifier
+for each waterbody is provided in the <code>nhd_id</code> column of the lakeSR site file to
+link lakeSR locations to the NHD Best Resolution waterbody features.</p>
 <div id="updates-in-aquamatch" class="section level3 hasAnchor" number="3.1.1">
 <h3><span class="header-section-number">3.1.1</span> Updates in AquaMatch<a href="locs-data-acq.html#updates-in-aquamatch" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Some changes in lake polygon and center point have been made in modernizing and
@@ -383,42 +396,50 @@ used to describe the geographic center of landmasses <span class="citation">(Gar
 For lakeSR, we use POI to determine the point in a waterbody that is furthest
 from the shoreline using the <code>polylabelr::poi()</code> function <span class="citation">(Larsson 2024)</span>, which
 calculates a point in space and the radius of the circle used to define the POI.</p>
-<p>The <code>poi()</code> function can sometimes attribute a POI to a location other than the
-point furthest away from a shoreline. This appears to occur in features with a
-very large number of indices (due to sheer area or geomorphological complexity);
-however the points calculated should be an acceptable proxy for deep lake
-conditions operating under the assumption that lake depth increases as distance
-from shore increases. No action was taken to correct or enumerate instances
-where this occurred within our dataset given the assumption that the point is
-still far from shore (though not always the “farthest”) and there is no obvious
-programmatic way to identify these points. Additionally, we did not compare the
-LimnoSat-US locations with AquaMatch_lakeSR locations (even for pseudonymous
-lakes) since the spatial extent of the polygons used do not share geometries and
-comparing locations between these products was outside of the scope of lakeSR at
-this time.</p>
+<p>Waterbody polygons are passed to <code>poi()</code> with islands represented as holes in
+the polygon, so that the distance-to-shore accounts for island shorelines. For
+waterbodies represented by multiple polygon parts, the POI is calculated for
+each part and the POI with the greatest distance-to-shore is retained. The POI
+is calculated with a precision of 1 centimeter. Every POI is checked to confirm
+that it falls within its own waterbody polygon. In the rare case that the POI
+cannot be calculated or is not contained within the waterbody polygon, a point
+guaranteed to be within the polygon is used instead (calculated with
+<code>sf::st_point_on_surface()</code>), and the distance-to-shore is calculated for that
+point, so that no waterbody is excluded from lakeSR due to a failed POI
+calculation. In the current version of lakeSR
+(<code>lakeSR_poi_with_flags_2026-10-20.csv</code>), the POI was successfully calculated
+and contained within the waterbody polygon for all waterbodies, so no locations
+were derived from a point on surface.</p>
+<p>The POI is an acceptable proxy for deep lake conditions operating under the
+assumption that lake depth increases as distance from shore increases.
+Additionally, we did not compare the LimnoSat-US locations with AquaMatch_lakeSR
+locations (even for pseudonymous lakes) since the spatial extent of the polygons
+used do not share geometries and comparing locations between these products was
+outside of the scope of lakeSR at this time.</p>
 </div>
 <div id="technical-implementation-of-lakesr" class="section level3 hasAnchor" number="3.1.3">
 <h3><span class="header-section-number">3.1.3</span> Technical Implementation of lakeSR<a href="locs-data-acq.html#technical-implementation-of-lakesr" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>The processing begins by acquiring the polygons of all US states and territories
-using the {tigris} package <span class="citation">(Walker 2025)</span>. These polygons are used to acquire a
-list of HUC4s that intersect with each municipal boundary using the
-<code>nhdplusTools::get_huc()</code> function, which are then reduced to distinct HUC4’s
-and transformed into a vector of HUC4s. HUC4s are then split into CONUS (HUC4 &lt;
-1900) and oCONUS (HUC4 ≥ 1900) groups. To efficiently calculate the POI across
-hundreds of HUC4s, we use the {targets} dynamic branching feature to iterate
-over each HUC4. For each HUC4, the NHDPlusV2 (CONUS) or NHD Best Resolution
-(oCONUS) waterbodies are acquired and filtered for lake/ponds and reservoirs of
-at least 1 hectare in area or 4 hectares for intermittent lake/ponds or
-reservoirs.</p>
+<p>The processing begins by listing all NHD Best Resolution HU4 GeoPackages
+available on The National Map’s public data repository, which defines the HUC4s
+included in lakeSR and is saved as the manifest file described in Section
+<a href="locs-data-acq.html#waterbodies">3.1</a>. To efficiently calculate the POI across hundreds of HUC4s,
+we use the {targets} dynamic branching feature to iterate over each HUC4. For
+each HUC4, the GeoPackage is downloaded, and the <code>NHDWaterbody</code> layer is read
+and filtered for lake/ponds and reservoirs of at least 1 hectare in area or 4
+hectares for intermittent lake/ponds or reservoirs. The downloaded files are
+deleted once the POIs for the HUC4 have been calculated. After all HUC4s have
+been processed, waterbodies that occur in more than one HUC4 are reduced to a
+single record and the <code>lakeSR_id</code> is assigned (see Section <a href="locs-data-acq.html#waterbodies">3.1</a>).</p>
 <p>In order to accurately calculate distance-to-shore when using the
 <code>polylabelr::poi()</code> function as described in Section <a href="locs-data-acq.html#waterbodies">3.1</a>, each
 waterbody was converted to the proper Universal Transverse Mercator (“UTM”)
-projection calculated from the mean longitudinal value of the polygon vertices
-prior to applying the poi() function. By using the point-local UTM projection,
-we decrease distortion expected from any single coordinate reference system used
-to represent all of the locations from which we have lakes. The latitude and
-longitude values of the POI were transformed to decimal degrees in World
-Geodetic System 1984 (WGS84, EPSG:4326) from UTM easting and northing
+projection calculated from the center of the polygon’s bounding box prior to
+applying the poi() function. Any invalid polygon geometries are repaired in the
+UTM projection using <code>sf::st_make_valid()</code>. By using the point-local UTM
+projection, we decrease distortion expected from any single coordinate reference
+system used to represent all of the locations from which we have lakes. The
+latitude and longitude values of the POI were transformed to decimal degrees in
+World Geodetic System 1984 (WGS84, EPSG:4326) from UTM easting and northing
 coordinates for use later in the workflow. Within the data presented in optical
 remote sensing products from AquaMatch, we do not currently flag reflectance
 data for possible bottom reflectance signals (that is, we do not signify whether
@@ -480,12 +501,12 @@ question experiences water level fluctuations.</p>
 <p>The state of Wisconsin contains more than 15,000 freshwater lakes. LimnoSat-US
 contained just 2,694 waterbodies within
 Wisconsin, whereas AquaMatch via the lakeSR product includes
-10,574 (Figure <a href="locs-data-acq.html#fig:WI-lakes">3.2</a>) -
+14,884 (Figure <a href="locs-data-acq.html#fig:WI-lakes">3.2</a>) -
 accounting for a majority of the state’s freshwater water bodies.</p>
 <div class="figure"><span style="display:block;" id="fig:WI-lakes"></span>
 <img src="AquaMatch_lakeSR_files/figure-html/WI-lakes-1.png" alt="This is a multi-panel figure, on the top row, two maps of the state of Wisconsin with dots representing all the lakes included in the lakeSR dataset. The top left represents the water bodies included in LimnoSat, the top right is those included in AquaSat v2, which has a higher density of dots. Below these two maps are histograms of the number of lakes with an x axis for Longitude (bottom left) or Latitude (bottom right), showing the difference in count between the LimnoSat and AquaSat v2 data products." width="672" />
 <p class="caption">
-Figure 3.2: Deepest point of Wisconsin lakes included in LimnoSat-US defined by the Hydrolakes data product (left) and those included in AquaMatch via lakeSR defined by the NHDPlusV2 data product (right). Deepest point for each lake is indicated with a black dot, spatial histogram of density by longitude and latitude presented below the maps.
+Figure 3.2: Deepest point of Wisconsin lakes included in LimnoSat-US defined by the Hydrolakes data product (left) and those included in AquaMatch via lakeSR defined by the NHD Best Resolution data product (right). Deepest point for each lake is indicated with a black dot, spatial histogram of density by longitude and latitude presented below the maps.
 </p>
 </div>
 </div>
@@ -510,14 +531,17 @@ since some of the AquaMatch parameter harmonization was queried at a different
 time than the query for siteSR. The siteSR pipeline collates these sites, then
 reduces that collation to only distinct sites defined by organization
 identifier, monitoring location identifier, WGS84 latitude and WGS84 longitude.
-Across the WQP, NWIS, and the harmonization pipeline, there are currently
-1,207,214 sites in the United
-States and territories for which we attempt to create “stacks” of remote sensing
-data. A “stack” refers to all the remote sensing data available during a time
-period of interest at a single site.</p>
+Characters that cause issues in delimited files (double quotes and control
+characters, such as line breaks) are removed from the location identifiers and
+other text fields, and any sites that are duplicates after this cleaning are
+dropped. Across the WQP, NWIS, and the harmonization pipeline, there are
+currently 1,291,872 sites in the
+United States and territories for which we attempt to create “stacks” of remote
+sensing data. A “stack” refers to all the remote sensing data available during a
+time period of interest at a single site.</p>
 <p>Every site in the WQP has a <code>MonitoringLocationTypeName</code> associated with it.
 Within siteSR there are
-1,015,748
+1,099,364
 sites from the WQP.</p>
 <div class="figure"><span style="display:block;" id="fig:siteSR-types-WQP"></span>
 <img src="AquaMatch_lakeSR_files/figure-html/siteSR-types-WQP-1.png" alt="This figure is a histogram representing the number of NHD features associated with siteSR site locations acquired from the Water Quality Portal. The highest bars are for River/Stream (490,637 sites), Stream (152,812), Lake (129,908), and Estuary (102,222)." width="672" />
@@ -527,7 +551,7 @@ Figure 3.3: Water Quality Portal data location types present in siteSR. Unique W
 </div>
 <p>Similarly, every site in the NWIS database has a site type code (<code>site_tp_cd</code>)
 associated with it. Within siteSR there are
-191,466
+192,508
 sites from NWIS.</p>
 <div class="figure"><span style="display:block;" id="fig:siteSR-types-NWIS"></span>
 <img src="AquaMatch_lakeSR_files/figure-html/siteSR-types-NWIS-1.png" alt="National Water Information System data location types present in siteSR. Unique NWIS monitoring location count above bar, divided by site type. ST = Stream, ST-CA = Canal, ST-DCH = Ditch, LK = Lake/Reservoir, ES = Estuary." width="672" />
@@ -538,8 +562,8 @@ Figure 3.4: National Water Information System data location types present in sit
 <div id="rs-vis" class="section level3 hasAnchor" number="3.2.1">
 <h3><span class="header-section-number">3.2.1</span> Harmonizing siteSR site types<a href="locs-data-acq.html#rs-vis" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>In order to harmonize the site types across WQP and NWIS data providers, we
-attempt to generalize site types into five groups: Lake/Reservoir/Pond, Stream,
-Canal/Ditch, Estuary, Other. These designations are stored in the column
+attempt to generalize site types into six groups: Lake/Reservoir, Pond, Stream,
+Ditch/Canal, Estuary, Other. These designations are stored in the column
 <code>harmonized_site_type</code> in the siteSR site file.</p>
 <table>
 <colgroup>
@@ -568,12 +592,12 @@ Canal/Ditch, Estuary, Other. These designations are stored in the column
 <tr class="odd">
 <td>Stream</td>
 <td>ST</td>
-<td>contains “stream”</td>
+<td>contains “stream” (includes “Stream: Canal” and “Stream: Ditch”)</td>
 </tr>
 <tr class="even">
-<td>Canal/Ditch</td>
+<td>Ditch/Canal</td>
 <td>ST-CA, ST-DCH</td>
-<td>contains “canal” or “ditch”</td>
+<td>contains “canal” or “ditch” and does not contain “stream”</td>
 </tr>
 <tr class="odd">
 <td>Estuary</td>
@@ -597,50 +621,54 @@ Figure 3.5: AquaMatch <code>harmonized_site_type</code> categories provided in s
 <div id="fl-wb-assignment" class="section level3 hasAnchor" number="3.2.2">
 <h3><span class="header-section-number">3.2.2</span> Assignment of NHD flowline and waterbodies<a href="locs-data-acq.html#fl-wb-assignment" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><strong>HUC8 assignment</strong></p>
-<p>For each siteSR location, we attempt to assign HUC8’s using the <code>get_huc()</code>
-function in the {nhdplusTools} <span class="citation">(Blodgett and Johnson 2023)</span> package in R. While there is a
-column (<code>HUCEightDigitCode</code>) provided with WQP sites query that attributes a
-HUC8 to sites, some of them are missing data (n =
-10577)
+<p>For each siteSR location, we attempt to assign HUC8’s by intersecting the
+location with the Watershed Boundary Dataset (WBD) HUC8 polygons, which are
+downloaded once using the {hydrogeofetch} <span class="citation">(Blodgett and Johnson 2023)</span> package in R (formerly
+{nhdplusTools}) rather than queried for each site. While there is a column
+(<code>HUCEightDigitCode</code>) provided with WQP sites query that attributes a HUC8 to
+sites, some of them are missing data (n =
+12)
 and some of them differ from those obtained using the reported location latitude
-and longitude and the <code>get_huc()</code> function (n =
-25628).
+and longitude and the WBD HUC8 polygons (n =
+40301).
 Additionally, NWIS sites are not associated with HUC8’s when queried and this
 process assigns a HUC8 as a value add to downstream users. These HUC assignments
 are stored in the <code>assigned_HUC</code> column in the siteSR site file. After this
-process, only 1641
-sites remained without a HUC8 assignment using the nhdplusTools method. Most of
+process, only 962
+sites remained without a HUC8 assignment using the WBD intersection. Most of
 these sites were coastal sites outside of the extent of NHD boundaries (n =
-1357) or were
+46) or were
 assigned a HUC8 in the WQP data and were estuaries, but were unable to be
 assigned in this process (n =
-284). All sites
+916). All sites
 remain in siteSR, but those without an assigned HUC8 using this process
 (<code>flag_HUC</code> of 3 or 4) will have no NHD feature attribution information.</p>
 <p>In siteSR, we provide a <code>flag_HUC8</code> column in the siteSR site file with the
 following code definitions:</p>
 <blockquote>
-<p>0: HUC8 reported in WQP site information, matches nhdplusTools assignment</p>
-<p>1: HUC8 successfully assigned using nhdplusTools, no HUC8 reported in
+<p>0: HUC8 reported in WQP site information, matches WBD assignment</p>
+<p>1: HUC8 successfully assigned using the WBD, no HUC8 reported in
 HUCEightDigitCode</p>
 <p>2: HUC8 mismatch between Water Quality Portal HUCEightDigitCode assignment and
-nhdplusTools assignment</p>
+WBD assignment</p>
 <p>3: HUCEightDigitCode was assigned to a site type of estuary, but not able to
-be assigned using the nhdplusTools method</p>
-<p>4: HUC8 unable to be assigned for site location using the nhdplusTools method
-and was not provided by WQP/NWIS site information</p>
+be assigned using the WBD</p>
+<p>4: HUC8 unable to be assigned for site location using the WBD and was not
+provided by WQP/NWIS site information</p>
 </blockquote>
 <p><strong>NHD Waterbody Feature Assignment</strong></p>
-<p>Using the assigned HUC8 information to iterate, we then can use {nhdplusTools}
-to assign waterbodies and flowlines to sites within the CONUS and data from The
-National Map best resolution files <span class="citation">(e.g. US Geological Survey 2023b)</span> for sites outside
-of CONUS by HUC4. For all sites with a <code>harmonized_site_type</code> of Lake/Reservoir,
-Pond, Estuary or Other, we assign NHD ids to each point for the NHD waterbody
-feature it is contained by or the NHD feature it is closest to. The NHD
-waterbody layer has been filtered to only contain Lake, Ponds, Reservoirs, and
-Estuaries (NHD feature types 390, 436, 493) when performing this task. We flag
-(<code>flag_wb</code> “waterbody flag” in the siteSR site file) the results of this
-assignment as follows:</p>
+<p>Using the assigned HUC8 information, we assign waterbodies and flowlines to
+sites using the NHD Best Resolution files from The National Map <span class="citation">(e.g. US Geological Survey 2023b)</span>, iterating by HUC4. The GeoPackage for each HUC4 is
+downloaded once and checked against a manifest recording the version of each
+file available at the time of the run, so that the NHD data used are known and
+reproducible. Distances and buffers are calculated in the local UTM zone of each
+HUC4. For all sites with a <code>harmonized_site_type</code> of Lake/Reservoir, Pond,
+Estuary or Other, we assign NHD ids to each point for the NHD waterbody feature
+it is contained by or the NHD feature it is closest to. The NHD waterbody layer
+has been filtered to only contain Lake, Ponds, Reservoirs, and Estuaries (NHD
+feature types 390, 436, 493) when performing this task. We flag (<code>flag_wb</code>
+“waterbody flag” in the siteSR site file) the results of this assignment as
+follows:</p>
 <blockquote>
 <p>0: point inside NHD waterbody feature polygon</p>
 <p>1: point within GEE buffer distance (default 200 meters for siteSR) of the NHD
@@ -654,11 +682,11 @@ Lake/Reservoir, Pond, Estuary, or Other. No NHD waterbody feature is assigned.</
 </blockquote>
 <p>For all points with a flag value of 0, 1, and 2, we provide the NHD identifier
 (<code>wb_nhd_id</code> in the siteSR site file) for the polygon the monitoring location is
-associated with (comid for NHDPlusV2 and permanent identifier for NHD Best
-Resolution), for all points with a flag value of 1, 2, and 3, we provide the
-distance (in meters) to the nearest NHD waterbody (<code>dist_to_wb</code> in siteSR site
-file) of feature type 390, 436, or 493. For waterbodies with a flag of 0, we
-provide distance to shore (<code>dist_to_shore</code> in siteSR site file).</p>
+associated with (the NHD Best Resolution permanent identifier), for all points
+with a flag value of 1, 2, and 3, we provide the distance (in meters) to the
+nearest NHD waterbody (<code>dist_to_wb</code> in siteSR site file) of feature type 390,
+436, or 493. For waterbodies with a flag of 0, we provide distance to shore
+(<code>dist_to_shore</code> in siteSR site file).</p>
 <p>We follow lakeSR’s implementation of flags for shoreline proximity for these
 sites. For sites with a distance to shore value, we also provide a diagnostic
 column that indicates likelihood of shoreline contamination within the scope of
@@ -689,19 +717,20 @@ NHD waterbody features) (NHD feature types 460, 336, and 558). We flag
 siteSR) to nearest NHD flowline feature</p>
 <p>2: point between GEE buffer distance and 500 meters from nearest NHD flowline
 feature</p>
-<p>3: point unable to be assigned to a NHD flowline for a stream/canal site
-because distance to nearest NHD flowline feature &gt; 500 meters</p>
-<p>4: point is a lake/reservoir/pond/other/estuary (defined by
-harmonized_site_type) and is &gt; 500 meters away from nearest NHD flowline
-feature</p>
+<p>3: point unable to be assigned to a NHD flowline for a
+stream/river/canal/ditch site because distance to nearest NHD flowline feature
+&gt; 500 meters</p>
+<p>4: point is a lake/reservoir/pond (defined by harmonized_site_type) and is &gt;
+500 meters away from nearest NHD flowline feature. Estuary and Other sites
+more than 500 meters from a flowline retain their flowline information and are
+not assigned a <code>flag_fl</code> value.</p>
 <p>5: point does not have HUC8 assignment. No flowline assigned.</p>
 </blockquote>
 <p>For all points with a flag 0-3 we provide the NHD identifier (<code>fl_nhd_id</code> in the
 siteSR site file) for the flowline the monitoring location is associated with
-(comid for NHDPlusV2 and permanent identifier for NHD Best Resolution), for all
-points with a flag value of 0-4, we provide the distance (in meters) to the
-nearest NHD flowline (<code>dist_to_fl</code> in siteSR site file) of feature type 460,
-558, 336.</p>
+(permanent identifier from the NHD Best Resolution), for all points with a flag
+value of 0-4, we provide the distance (in meters) to the nearest NHD flowline
+(<code>dist_to_fl</code> in siteSR site file) of feature type 460, 558, 336.</p>
 <p><strong>Multiple Intersecting NHD Features</strong></p>
 <p>For all sites with an <code>assigned_HUC8</code>, we calculate how many waterbodies or
 flowlines are within the buffer distance set in the siteSR GEE configuration
@@ -718,13 +747,16 @@ related to edge/shoreline contamination) and NHD common unique identifier
 (COMID) or permanent identifier attribution to individual sites and any
 available flags to assess uncertainty to those assignments or the buffered area
 relative to the site.</p>
-<p>Note that the siteSR site file noted above collates NHD Best Resolution
-permanent identifiers and NHDPlusV2 comid values into a column for waterbody
-features <code>wb_nhd_id</code> and one for flowline features <code>fl_nhd_id</code>. The upstream
-source of the NHD data is noted in <code>wb_nhd_source</code> and <code>fl_nhd_source</code> columns
-to allow users to know whether the value in the <code>wb_nhd_id</code> or <code>fl_nhd_id</code>
-columns is a NHD Best Resolution permanent identifier (NHDBestRes) or a
-NHDPlusV2 COMID (NHDPlusV2).</p>
+<p>In the current version of the site file, all sites are assigned using NHD Best
+Resolution. Note that earlier versions of the siteSR site file (2025-06-04 and
+2026-01-28) collate NHD Best Resolution permanent identifiers and NHDPlusV2
+comid values into a column for waterbody features <code>wb_nhd_id</code> and one for
+flowline features <code>fl_nhd_id</code>. In those versions, the upstream source of the NHD
+data is noted in the <code>wb_nhd_source</code> and <code>fl_nhd_source</code> columns to allow users
+to know whether the value in the <code>wb_nhd_id</code> or <code>fl_nhd_id</code> columns is a NHD
+Best Resolution permanent identifier (NHDBestRes) or a NHDPlusV2 COMID
+(NHDPlusV2). These columns are not included in the current version, since all
+identifiers are NHD Best Resolution permanent identifiers.</p>
 </div>
 <div id="assessing-for-remote-sensing-visibility" class="section level3 hasAnchor" number="3.2.3">
 <h3><span class="header-section-number">3.2.3</span> Assessing for remote sensing visibility<a href="locs-data-acq.html#assessing-for-remote-sensing-visibility" class="anchor-section" aria-label="Anchor link to header"></a></h3>
@@ -743,9 +775,9 @@ site location has at least one pixel designated as being occupied by water at
 least 80% of the time during that 38 year period within a 200 meter radius, we
 include the site in the list for which we acquire Landsat stacks.</p>
 <p>After assessing for remote sensing visibility,
-395,307 sites were deemed to be
+421,075 sites were deemed to be
 visible by remote sensing
-(67.3%
+(67.4%
 loss of sites).</p>
 <div class="figure"><span style="display:block;" id="fig:siteSR-filtered"></span>
 <img src="AquaMatch_lakeSR_files/figure-html/siteSR-filtered-1.png" alt="The figure is a histogram of siteSR sites after being filtered for remote sensing visibility. The highest category after filtering is Lake/Reservoir (165,745 sites), Stream (118,156), and Estuary (100,323)." width="672" />
@@ -754,8 +786,227 @@ Figure 3.6: siteSR data location types present in the dataset after filtering fo
 </p>
 </div>
 </div>
-<div id="sitesr-updates-in-aquamatch" class="section level3 hasAnchor" number="3.2.4">
-<h3><span class="header-section-number">3.2.4</span> siteSR updates in AquaMatch<a href="locs-data-acq.html#sitesr-updates-in-aquamatch" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="site-grouping" class="section level3 hasAnchor" number="3.2.4">
+<h3><span class="header-section-number">3.2.4</span> Grouping sites to reduce redundant extraction<a href="locs-data-acq.html#site-grouping" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Many siteSR sites are very close to one another, so that extracting Landsat data
+at each of them repeats the same pixels many times in GEE. To reduce this
+redundant compute, we group the sites deemed visible by remote sensing, after
+the visibility assessment and before the GEE data acquisition, and send only one
+site per group (the “extraction site”) to GEE. This is orchestrated in the
+{targets} group <code>c_siteSR_stack</code>.</p>
+<p>Sites are grouped when both of the following are true:</p>
+<ul>
+<li><em>Buffer overlap.</em> The GEE buffers (200 m radius) of <strong>every pair</strong> of sites in
+the group overlap by at least 75% of the buffer area. For two equal-radius
+circles, overlap depends only on the distance between their centers, so a 75%
+overlap of a 200 m buffer corresponds to sites that are within approximately
+79 m of each other. The overlap threshold is set with <code>overlap_threshold</code> in
+the <code>admin_update</code> profile of <code>config.yml</code>. Because every pair must meet the
+threshold, no site in a group overlaps another by less than the threshold
+(grouping sites by their distance to a single site would allow the sites at
+either edge of a group to overlap by less).</li>
+<li><em>Same NHD feature or site type.</em> Lake/Reservoir and Pond sites must be
+attributed to the same NHD waterbody (<code>wb_nhd_id</code>) and Stream and Ditch/Canal
+sites must be attributed to the same NHD flowline (<code>fl_nhd_id</code>), regardless of
+the value of <code>flag_wb</code> or <code>flag_fl</code>. Lake/Reservoir, Pond, Stream, and
+Ditch/Canal sites that were not able to be attributed to an NHD feature are
+not grouped. Estuary and Other sites, which are less consistently attributed
+to NHD features, are grouped with sites of the same <code>harmonized_site_type</code>.</li>
+</ul>
+<p>Groups are formed by ordering sites in space and, beginning with the first site
+that is not yet in a group, adding neighboring sites that meet the criteria
+above with every site already in the group. The ordering is deterministic so
+that the groups are reproducible.</p>
+<p>The extraction site is a site that is a member of the group, so the acquired
+data are always associated with a siteSR identifier that exists in the siteSR
+site file. For lake and river sites, we prioritize the member with the best
+waterbody (<code>flag_wb</code>) or flowline (<code>flag_fl</code>) assignment flag, and among those
+choose the site with the smallest total distance to the other members of the
+group (the medoid), then the lowest siteSR identifier. When all sites in a group
+have identical coordinates, which is the case for many groups, the choice of
+extraction site has no effect on the data.</p>
+<p>The shoreline and NHD assignment flags describe the area summarized in GEE.
+Because the data for a group are extracted at the extraction site, the flags at
+the extraction site (<code>extraction_flag_wb</code>, <code>extraction_flag_fl</code>,
+<code>extraction_dist_to_shore</code>, <code>extraction_dist_to_fl</code>, and the four
+<code>extraction_flag_*_shoreline</code> columns) apply to every site in the group and
+should be used when filtering remote sensing data for shoreline contamination.
+The flags in the siteSR site file describe the individual site location and may
+differ from those at the extraction site for a small number of groups.</p>
+<p>Grouping the sites does not change the number of siteSR sites. The extraction
+site crosswalk file (<code>siteSR_extraction_site_crosswalk_v[GEE run date].csv</code>)
+provides, for every siteSR site that was deemed visible by remote sensing, the
+siteSR identifier of the extraction site (<code>extraction_siteSR_id</code>), so that
+remote sensing data can be matched to all sites in a group, along with the
+number of sites in the group (<code>n_sites_in_cluster</code>), the basis for the grouping
+(<code>cluster_basis</code>: waterbody, flowline, location_and_type, or unclustered), and
+the distance of the site to the extraction site in meters
+(<code>dist_to_extraction_site_m</code>). The remote sensing data files contain data only
+for extraction sites. We provide the data this way, rather than duplicating the
+data for every site in a group, to limit the size of the data files.</p>
+<p>Two considerations when using the data:</p>
+<ul>
+<li>Sites in a group are within approximately 79 m of the extraction site, but
+their buffers are not identical. Surface reflectance and temperature summaries
+from the extraction site are representative of the other sites’ buffers, not
+exact summaries of them.</li>
+<li>The path-row containment check for a site’s buffer is applied to the
+extraction site. The buffer for another site in a group may be completely
+contained by a path-row that does not completely contain the buffer of the
+extraction site, in which case that site has no data from that path-row.</li>
+</ul>
+<div id="site-grouping-examples" class="section level4 hasAnchor" number="3.2.4.1">
+<h4><span class="header-section-number">3.2.4.1</span> Grouping examples<a href="locs-data-acq.html#site-grouping-examples" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Grouping reduced the number of sites sent to GEE from
+421,075 to
+246,112
+(41.6% fewer). The
+reduction was 46.8% for sites attributed to a flowline,
+42.1% for sites attributed to a waterbody, and
+41.5% for sites grouped by location and type.
+Sites without an NHD attribution
+(17,196)
+are never grouped. The examples below were selected by rule from the crosswalk.
+In the maps, dashed circles are the 200 m GEE buffers of the sites sent to GEE,
+numbers are the count of sites a group represents, and gray lines connect
+grouped sites to their extraction site. Sites that share the location of their
+extraction site are drawn beneath it, and sites in gray are not part of the
+example. NHD Best Resolution waterbodies (labeled in italics by name or, if
+unnamed, by type) and flowlines are shown in blue.</p>
+<p>Figure <a href="locs-data-acq.html#fig:overlap-illustration">3.7</a> shows the grouping distance: 200 m
+buffers whose centers are ~79 m apart overlap by 75% of their area.</p>
+<div class="figure"><span style="display:block;" id="fig:overlap-illustration"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/overlap-illustration-1.png" alt="Two overlapping circles of 200 m radius whose centers are about 79 meters apart. The lens-shaped intersection is shaded orange and covers most of each circle." width="432" />
+<p class="caption">
+Figure 3.7: Two 200 m GEE buffers (dashed circles) with centers ~79 m apart, the maximum grouping distance. The overlap (shaded) is 75% of the buffer area.
+</p>
+</div>
+<p><strong>Many sites at one location.</strong> Different monitoring locations are sometimes
+recorded at the same coordinates. The largest groups are extreme cases. The
+largest group overall (Figure <a href="locs-data-acq.html#fig:largest-group">3.8</a>) is made of Stream sites,
+which are grouped by flowline even though the NHD places the site within a
+waterbody polygon. The largest group based on a waterbody is shown in Figure
+<a href="locs-data-acq.html#fig:largest-waterbody-group">3.9</a>.</p>
+<div class="figure"><span style="display:block;" id="fig:largest-group"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/largest-group-1.png" alt="A map of a wide river arm with a dark blue flowline running through it and one orange diamond, labeled with the number of sites it represents, inside a dashed 200 meter circle." width="576" />
+<p class="caption">
+Figure 3.8: The largest group (flowline in dark blue; the labeled polygon is not used for grouping): 166 Stream sites, grouped by flowline, are represented by 1 extraction site.
+</p>
+</div>
+<div class="figure"><span style="display:block;" id="fig:largest-waterbody-group"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/largest-waterbody-group-1.png" alt="A map of a reservoir shoreline with one orange diamond, labeled with the number of sites it represents, inside a dashed 200 meter circle, and a few gray dots for other sites." width="576" />
+<p class="caption">
+Figure 3.9: The largest group based on a waterbody (dark outline): 138 Lake/Reservoir sites, grouped by waterbody, are represented by 1 extraction site.
+</p>
+</div>
+<p><strong>Sites in a waterbody.</strong> Sites in the same part of a waterbody are grouped,
+while sites that are more than ~79 m apart remain separate. The ungrouped site
+(purple) in Figure <a href="locs-data-acq.html#fig:waterbody-example">3.10</a> is too far from any other site
+to be grouped.</p>
+<div class="figure"><span style="display:block;" id="fig:waterbody-example"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/waterbody-example-1.png" alt="A map of a lake with orange diamonds, each inside a dashed 200 meter circle and labeled with the number of sites it represents, and one purple triangle. White dots connected to the diamonds by gray lines are the sites grouped with each." width="624" />
+<p class="caption">
+Figure 3.10: A single waterbody (dark outline): 39 Lake/Reservoir sites, grouped by waterbody, are represented by 7 extraction sites.
+</p>
+</div>
+<p><strong>Sites on a flowline.</strong> Stream and Ditch/Canal sites are grouped by NHD
+flowline, never by waterbody (Figure <a href="locs-data-acq.html#fig:flowline-sparse-example">3.11</a>), so a
+stream site that falls within a waterbody polygon, as in Figure
+<a href="locs-data-acq.html#fig:largest-group">3.8</a>, is still grouped with the sites on its flowline. Sites
+near the flowline that are attributed to a different flowline are not grouped
+with it, which matters most where there are many sites close together (Figure
+<a href="locs-data-acq.html#fig:flowline-example">3.12</a>).</p>
+<div class="figure"><span style="display:block;" id="fig:flowline-sparse-example"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/flowline-sparse-example-1.png" alt="A map of a river segment, highlighted in dark blue, with two orange diamonds labeled with the number of sites they represent and two purple triangles, each inside a dashed 200 meter circle. A few gray dots are sites that are not on this flowline." width="624" />
+<p class="caption">
+Figure 3.11: A single flowline (dark blue): 12 Stream sites, grouped by flowline, are represented by 3 extraction sites.
+</p>
+</div>
+<div class="figure"><span style="display:block;" id="fig:flowline-example"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/flowline-example-1.png" alt="A map of a short river segment, highlighted in dark blue, with several orange diamonds each inside a dashed 200 meter circle and labeled with the number of sites it represents. Many other dots are colored by the other flowlines they are attributed to; the dots and flowlines in the same color are the same flowline." width="624" />
+<p class="caption">
+Figure 3.12: A single flowline (dark blue) in a corridor with many sites. Other sites are colored by the flowline they are attributed to, for the four most common flowlines: 40 Stream sites, grouped by flowline, are represented by 6 extraction sites.
+</p>
+</div>
+<p><strong>Sites that are not grouped.</strong>
+62% of
+extraction sites
+(152,771)
+are not grouped with any other site. Many have close neighbors, but are
+attributed to different NHD features or are more than ~79 m away (Figure
+<a href="locs-data-acq.html#fig:singleton-example">3.13</a>).</p>
+<div class="figure"><span style="display:block;" id="fig:singleton-example"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/singleton-example-1.png" alt="A map of a stream flowing into a wide waterbody with many purple triangles, each in a dashed 200 meter circle that overlaps its neighbors. A few orange diamonds with small numbers mark groups of two to four sites." width="576" />
+<p class="caption">
+Figure 3.13: Ungrouped sites (purple triangles) near other sites. The buffers overlap, but the sites are attributed to different NHD features or are too far apart to be grouped.
+</p>
+</div>
+<p><strong>Across all sites.</strong>
+54% of
+the sites that are not sent to GEE are at the exact location of their extraction
+site, and none is farther than
+79.1 m (Figure
+<a href="locs-data-acq.html#fig:grouping-summary">3.14</a>). Reductions by site type are in Table
+<a href="locs-data-acq.html#tab:grouping-by-type">3.1</a>.</p>
+<div class="figure"><span style="display:block;" id="fig:grouping-summary"></span>
+<img src="AquaMatch_lakeSR_files/figure-html/grouping-summary-1.png" alt="Two-panel figure. The left panel is a bar chart on a log scale showing that most extraction sites represent one site, with fewer representing two, three and more sites. The right panel is a histogram of the distance of grouped sites to their extraction site, showing a large bar at zero meters and a tail that ends at about 79 meters." width="672" />
+<p class="caption">
+Figure 3.14: Summary of the siteSR site grouping. (a) Number of extraction sites by the number of sites they represent (20+ combined). (b) Distance between each grouped site and its extraction site; sites at the same location as the extraction site are at 0 m.
+</p>
+</div>
+<table>
+<caption><span id="tab:grouping-by-type">Table 3.1: </span>Number of RS-visible sites and the number of sites sent to GEE after grouping, by harmonized site type.</caption>
+<thead>
+<tr class="header">
+<th align="left">Site type</th>
+<th align="right">RS-visible sites</th>
+<th align="right">Sites sent to GEE</th>
+<th align="right">Reduction (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Lake/Reservoir</td>
+<td align="right">176,762</td>
+<td align="right">105,052</td>
+<td align="right">40.6</td>
+</tr>
+<tr class="even">
+<td align="left">Stream</td>
+<td align="right">128,092</td>
+<td align="right">73,156</td>
+<td align="right">42.9</td>
+</tr>
+<tr class="odd">
+<td align="left">Estuary</td>
+<td align="right">105,121</td>
+<td align="right">59,764</td>
+<td align="right">43.1</td>
+</tr>
+<tr class="even">
+<td align="left">Other</td>
+<td align="right">7,589</td>
+<td align="right">6,174</td>
+<td align="right">18.6</td>
+</tr>
+<tr class="odd">
+<td align="left">Ditch/Canal</td>
+<td align="right">2,442</td>
+<td align="right">1,695</td>
+<td align="right">30.6</td>
+</tr>
+<tr class="even">
+<td align="left">Pond</td>
+<td align="right">1,069</td>
+<td align="right">1,043</td>
+<td align="right">2.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="sitesr-updates-in-aquamatch" class="section level3 hasAnchor" number="3.2.5">
+<h3><span class="header-section-number">3.2.5</span> siteSR updates in AquaMatch<a href="locs-data-acq.html#sitesr-updates-in-aquamatch" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>In our updated workflow, we acquire and provide the historical Landsat stacks
 for all sites available from the WQP and NWIS, regardless of whether they are
 associated with a specific in situ observation present in our harmonization

@@ -514,7 +514,7 @@ calculated and provide the coefficient tables and diagnostic figures for each
 method. Here, we walk through what applying those coefficients actually looks
 like for a single, densely-sampled lakeSR record, across all seven bands and
 four Landsat missions used in this pipeline (Landsat 5, 7, 8, and 9). We
-use Nee Noshe Reservoir (CO) for this example: it has
+use Neenoshe Reservoir (CO) for this example: it has
 a long, well-populated record across missions (hundreds of observations per
 mission over multiple decades) and, unlike many small or narrow waterbodies in
 lakeSR, it passes the shoreline flags used to fit the handoff coefficients, so
@@ -535,10 +535,11 @@ lakeSR POI file:
 
 ```{r dense-example-location, echo=TRUE}
 site_info <- a_poi_with_flags %>%
-  filter(gnis_name == "Nee Noshe Reservoir") %>%
+  filter(gnis_name == "Neenoshe Reservoir") %>%
   slice_max(areasqkm, n = 1)
 
 dense_id <- site_info$lakeSR_id
+stopifnot("Expected exactly one lakeSR_id for the dense-record example" = length(dense_id) == 1)
 
 site_info %>%
   select(lakeSR_id, gnis_name, areasqkm, poi_Latitude, poi_Longitude,

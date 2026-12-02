@@ -23,7 +23,7 @@
 <meta name="author" content="ROSSyndicate" />
 
 
-<meta name="date" content="2026-08-18" />
+<meta name="date" content="2026-12-02" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -199,7 +199,8 @@ div.csl-indent {
 <li class="chapter" data-level="3.2.1" data-path="locs-data-acq.html"><a href="locs-data-acq.html#rs-vis"><i class="fa fa-check"></i><b>3.2.1</b> Harmonizing siteSR site types</a></li>
 <li class="chapter" data-level="3.2.2" data-path="locs-data-acq.html"><a href="locs-data-acq.html#fl-wb-assignment"><i class="fa fa-check"></i><b>3.2.2</b> Assignment of NHD flowline and waterbodies</a></li>
 <li class="chapter" data-level="3.2.3" data-path="locs-data-acq.html"><a href="locs-data-acq.html#assessing-for-remote-sensing-visibility"><i class="fa fa-check"></i><b>3.2.3</b> Assessing for remote sensing visibility</a></li>
-<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.4</b> siteSR updates in AquaMatch</a></li>
+<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#site-grouping"><i class="fa fa-check"></i><b>3.2.4</b> Grouping sites to reduce redundant extraction</a></li>
+<li class="chapter" data-level="3.2.5" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.5</b> siteSR updates in AquaMatch</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="4" data-path="software-settings.html"><a href="software-settings.html"><i class="fa fa-check"></i><b>4</b> Satellite Data Acquisition Software and Settings</a>
@@ -248,7 +249,7 @@ div.csl-indent {
 <li class="chapter" data-level="7.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#raw-lakesr"><i class="fa fa-check"></i><b>7.1</b> Raw lakeSR &amp; siteSR stack collation</a></li>
 <li class="chapter" data-level="7.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#post-hoc-filters"><i class="fa fa-check"></i><b>7.2</b> Post-hoc filters</a>
 <ul>
-<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-truncation"><i class="fa fa-check"></i><b>7.2.1</b> Data Truncation</a></li>
+<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-rounding"><i class="fa fa-check"></i><b>7.2.1</b> Data Rounding</a></li>
 <li class="chapter" data-level="7.2.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-4-qa-summary"><i class="fa fa-check"></i><b>7.2.2</b> Landsat 4 QA Summary</a></li>
 <li class="chapter" data-level="7.2.3" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-5-qa-summary"><i class="fa fa-check"></i><b>7.2.3</b> Landsat 5 QA Summary</a></li>
 <li class="chapter" data-level="7.2.4" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-7-qa-summary"><i class="fa fa-check"></i><b>7.2.4</b> Landsat 7 QA Summary</a></li>
@@ -286,7 +287,7 @@ div.csl-indent {
 <div id="software-settings" class="section level1 hasAnchor" number="4">
 <h1><span class="header-section-number">4</span> Satellite Data Acquisition Software and Settings<a href="software-settings.html#software-settings" class="anchor-section" aria-label="Anchor link to header"></a></h1>
 <p>Currently, all satellite data in AquaMatch are obtained using the Python API for
-Google Earth Engine <span class="citation">Gorelick (2023)</span>. While the orchestration
+Google Earth Engine <span class="citation">(Gorelick et al. 2017; Gorelick 2023)</span>. While the orchestration
 of data acquisition is performed by the {targets} workflow, all code directly
 related to GEE data acquisition is written in Python. If you are running the
 ‘default’ configuration for lakeSR or siteSR the following directions are not
@@ -295,7 +296,7 @@ applicable.</p>
 <h2><span class="header-section-number">4.1</span> R Environment and Package Information<a href="software-settings.html#r-environment-and-package-information" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>We recommend using the most recent release of R, R Studio, {targets} and all R
 packages used within the workflow. The most recent run of lakeSR and siteSR was
-completed using R version 4.5.0 <span class="citation">(R Core Team 2025)</span> in R Studio 2025.05.0
+completed using R version 4.6.1 <span class="citation">(R Core Team 2025)</span> in R Studio 2026.10.1
 <span class="citation">(Posit team 2023)</span>. The table below lists the packages used across the lakeSR and
 siteSR workflow, versions used, and the associated citation.</p>
 <table>
@@ -309,12 +310,12 @@ siteSR workflow, versions used, and the associated citation.</p>
 <tbody>
 <tr class="odd">
 <td>arrow</td>
-<td align="center">20.0.0.2</td>
+<td align="center">26.0.1</td>
 <td><span class="citation">Richardson et al. (2025)</span></td>
 </tr>
 <tr class="even">
 <td>bookdown</td>
-<td align="center">0.43</td>
+<td align="center">0.47</td>
 <td><span class="citation">Xie (2016)</span>; <span class="citation">Xie (2025)</span></td>
 </tr>
 <tr class="odd">
@@ -324,18 +325,28 @@ siteSR workflow, versions used, and the associated citation.</p>
 </tr>
 <tr class="even">
 <td>cowplot</td>
-<td align="center">1.1.3</td>
+<td align="center">1.2.0</td>
 <td><span class="citation">Wilke (2024)</span></td>
 </tr>
 <tr class="odd">
 <td>crew</td>
-<td align="center">1.1.2</td>
+<td align="center">1.3.1</td>
 <td><span class="citation">Landau (2025)</span></td>
 </tr>
 <tr class="even">
+<td>curl</td>
+<td align="center">8.1.0</td>
+<td><span class="citation">Ooms (2025)</span></td>
+</tr>
+<tr class="odd">
 <td>data.table</td>
-<td align="center">1.17.4</td>
+<td align="center">1.18.6.1</td>
 <td><span class="citation">Barrett et al. (2025)</span></td>
+</tr>
+<tr class="even">
+<td>dataRetrieval</td>
+<td align="center">2.7.25</td>
+<td><span class="citation">DeCicco et al. (2025)</span></td>
 </tr>
 <tr class="odd">
 <td>deming</td>
@@ -344,68 +355,78 @@ siteSR workflow, versions used, and the associated citation.</p>
 </tr>
 <tr class="even">
 <td>ggrepel</td>
-<td align="center">0.9.6</td>
+<td align="center">0.9.8</td>
 <td><span class="citation">Slowikowski (2024)</span></td>
 </tr>
 <tr class="odd">
 <td>ggthemes</td>
-<td align="center">5.1.0</td>
+<td align="center">5.2.0</td>
 <td><span class="citation">Arnold (2024)</span></td>
 </tr>
 <tr class="even">
 <td>googledrive</td>
-<td align="center">2.1.1</td>
+<td align="center">2.2.0</td>
 <td><span class="citation">McGowan and Bryan (2023)</span></td>
 </tr>
 <tr class="odd">
 <td>kableExtra</td>
-<td align="center">1.4.0</td>
+<td align="center">1.4.1</td>
 <td><span class="citation">Zhu (2024)</span></td>
 </tr>
 <tr class="even">
-<td>nhdplusTools</td>
-<td align="center">0.6.2</td>
+<td>hydrogeofetch</td>
+<td align="center">2.0.3</td>
 <td><span class="citation">Blodgett and Johnson (2023)</span></td>
 </tr>
 <tr class="odd">
 <td>polylabelr</td>
-<td align="center">0.3.0</td>
+<td align="center">1.0.0</td>
 <td><span class="citation">Larsson (2024)</span></td>
 </tr>
 <tr class="even">
-<td>reticulate</td>
-<td align="center">1.42.0</td>
-<td><span class="citation">Ushey et al. (2025)</span></td>
+<td>RANN</td>
+<td align="center">2.6.2</td>
+<td><span class="citation">Jefferis et al. (2024)</span></td>
 </tr>
 <tr class="odd">
-<td>rmapshaper</td>
-<td align="center">0.5.0</td>
-<td><span class="citation">Teucher and Russell (2023)</span></td>
+<td>reticulate</td>
+<td align="center">1.46.0</td>
+<td><span class="citation">Ushey et al. (2025)</span></td>
 </tr>
 <tr class="even">
 <td>sf</td>
-<td align="center">1.0-21</td>
+<td align="center">1.1-1</td>
 <td><span class="citation">Pebesma (2018)</span>; <span class="citation">Pebesma and Bivand (2023)</span></td>
 </tr>
 <tr class="odd">
-<td>tarchetypes</td>
-<td align="center">0.13.1</td>
-<td><span class="citation">Landau (2021a)</span></td>
+<td>stringi</td>
+<td align="center">1.8.9</td>
+<td><span class="citation">Gagolewski (2022)</span></td>
 </tr>
 <tr class="even">
-<td>targets</td>
-<td align="center">1.11.3</td>
-<td><span class="citation">Landau (2021b)</span></td>
+<td>tarchetypes</td>
+<td align="center">0.14.1</td>
+<td><span class="citation">Landau (2021a)</span></td>
 </tr>
 <tr class="odd">
+<td>targets</td>
+<td align="center">1.12.0</td>
+<td><span class="citation">Landau (2021b)</span></td>
+</tr>
+<tr class="even">
 <td>tidyverse</td>
 <td align="center">2.0.0</td>
 <td><span class="citation">Wickham et al. (2019)</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>tigris</td>
 <td align="center">2.2.1</td>
 <td><span class="citation">Walker (2025)</span></td>
+</tr>
+<tr class="even">
+<td>tmap</td>
+<td align="center">4.4.1</td>
+<td><span class="citation">Tennekes (2018)</span></td>
 </tr>
 <tr class="odd">
 <td>USA.state.boundaries</td>
@@ -419,12 +440,12 @@ siteSR workflow, versions used, and the associated citation.</p>
 </tr>
 <tr class="odd">
 <td>xml2</td>
-<td align="center">1.3.8</td>
+<td align="center">1.6.0</td>
 <td><span class="citation">Wickham et al. (2025)</span></td>
 </tr>
 <tr class="even">
 <td>yaml</td>
-<td align="center">2.3.10</td>
+<td align="center">2.3.12</td>
 <td><span class="citation"><span class="nocase">Garbett et al.</span> (2024)</span></td>
 </tr>
 </tbody>
@@ -434,10 +455,12 @@ siteSR workflow, versions used, and the associated citation.</p>
 <h2><span class="header-section-number">4.2</span> {reticulate} Conda Environment<a href="software-settings.html#reticulate-conda-environment" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>RStudio <span class="citation">(Posit team 2023)</span> is an integrated development environment that, alongside the {reticulate} package
 <span class="citation">(Ushey et al. 2025)</span>, facilitates integration of R and Python code within the same
-environment. In AquaMatch, we use <a href="https://github.com/AquaSat/lakeSR/blob/main/python/pySetup.R">a single R
-script</a> to set up
-a {reticulate} Conda environment that is invoked at the beginning of a {targets}
-run to be sure that our Python code runs consistently.</p>
+environment. In AquaMatch, we use <a href="https://github.com/AquaSat/AquaMatch_lakeSR/blob/main/python/pySetup.R">a single R
+script</a>
+to set up a {reticulate} Conda environment, with pinned versions of Python and
+all Python modules, that is activated before the {targets} pipeline is run to
+be sure that our Python code runs consistently. All packages are installed from
+the conda-forge channel.</p>
 <table>
 <caption>Python and python module</caption>
 <colgroup>
@@ -455,32 +478,27 @@ run to be sure that our Python code runs consistently.</p>
 <tbody>
 <tr class="odd">
 <td>Python</td>
-<td align="center">3.10.13</td>
+<td align="center">3.12.15</td>
 <td>Python Software Foundation, <a href="www.python.org">www.python.org</a></td>
 </tr>
 <tr class="even">
 <td>earthengine-api</td>
-<td align="center">1.4.0</td>
+<td align="center">1.7.48</td>
 <td><span class="citation">Gorelick (2023)</span></td>
 </tr>
 <tr class="odd">
 <td>pandas</td>
-<td align="center">2.0.3</td>
+<td align="center">3.0.6</td>
 <td><span class="citation">The pandas development team (2023)</span></td>
 </tr>
 <tr class="even">
-<td>pyreadr</td>
-<td align="center">0.5.2</td>
-<td><span class="citation">Fajardo (2023)</span></td>
-</tr>
-<tr class="odd">
 <td>PyYAML</td>
-<td align="center">6.0.2</td>
+<td align="center">6.0.3</td>
 <td>The PyYAML Project, <a href="https://github.com/yaml/pyyaml" class="uri">https://github.com/yaml/pyyaml</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>numpy</td>
-<td align="center">1.24.4</td>
+<td align="center">2.5.3</td>
 <td><span class="citation"><span class="nocase">Harris et al.</span> (2020)</span></td>
 </tr>
 </tbody>
@@ -488,6 +506,14 @@ run to be sure that our Python code runs consistently.</p>
 <p>The script <code>run_targets.Rmd</code> includes the steps to create this environment and
 authenticate your GEE user. These steps should be run prior to running the
 pipeline to assure a smooth run of the workflow.</p>
+<p>The Conda environment was built and tested on macOS. On macOS, numpy is
+installed using Apple’s Accelerate framework for linear algebra (BLAS) rather
+than OpenBLAS, because OpenBLAS loads its own OpenMP runtime, which conflicts
+with the OpenMP runtime used by R packages such as {data.table} and causes the R
+session to crash. Users on Windows or Linux may need to troubleshoot the
+environment set up; an R session crash or “OMP: Error #15” when using Python
+indicates that the Conda environment and R are loading separate copies of the
+OpenMP runtime.</p>
 </div>
 <div id="google-earth-engine-setup" class="section level2 hasAnchor" number="4.3">
 <h2><span class="header-section-number">4.3</span> Google Earth Engine Setup<a href="software-settings.html#google-earth-engine-setup" class="anchor-section" aria-label="Anchor link to header"></a></h2>
