@@ -27,8 +27,8 @@ if (config::get(config = general_config)$update_bookdown) {
     
     tar_file_read(
       name = a_sites_Drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "a_compile_sites/out/all_site_locations_drive_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "a_compile_sites/out/all_site_locations_drive_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -53,8 +53,8 @@ if (config::get(config = general_config)$update_bookdown) {
     
     tar_file_read(
       name = a_sites_with_NHD_drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "a_compile_sites/out/sites_with_NHD_drive_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "a_compile_sites/out/sites_with_NHD_drive_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -80,8 +80,8 @@ if (config::get(config = general_config)$update_bookdown) {
     # load visible sites
     tar_file_read(
       name = b_visible_site_Drive_id,
-      command = file.path(config_siteSR_directory, 
-                          "b_determine_RS_visibility/out/visible_site_id.csv"),
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "b_determine_RS_visibility/out/visible_site_id"),
       read = read_csv(!!.x),
       cue = tar_cue("always")
     ),
@@ -93,6 +93,34 @@ if (config::get(config = general_config)$update_bookdown) {
           arrange(desc(name)) %>% 
           slice(1)
         retrieve_target(target = "b_visible_sites",
+                        id_df = most_recent, 
+                        local_folder = "y_siteSR_targets/out/", 
+                        google_email = lakeSR_config$google_email,
+                        version_date = str_sub(most_recent$name, -14 , -5),
+                        file_type = ".rds")
+      },
+      packages = c("tidyverse", "googledrive"),
+      cue = tar_cue("always")
+    ),
+    
+    # spatial data for the site-grouping examples in the bookdown (made in the 
+    # siteSR workflow, target `c_crosswalk_examples`, only created if the siteSR 
+    # workflow was run with `run_GEE: TRUE`)
+    tar_file_read(
+      name = c_crosswalk_examples_Drive_id,
+      command = latest_siteSR_id_file(config_siteSR_directory, 
+                                      "c_siteSR_stack/out/crosswalk_examples_drive_id"),
+      read = read_csv(!!.x),
+      cue = tar_cue("always")
+    ),
+    
+    tar_target(
+      name = c_crosswalk_examples,
+      command = {
+        most_recent <- c_crosswalk_examples_Drive_id %>% 
+          arrange(desc(name)) %>% 
+          slice(1)
+        retrieve_target(target = "c_crosswalk_examples",
                         id_df = most_recent, 
                         local_folder = "y_siteSR_targets/out/", 
                         google_email = lakeSR_config$google_email,

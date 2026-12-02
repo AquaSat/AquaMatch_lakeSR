@@ -23,7 +23,7 @@
 <meta name="author" content="ROSSyndicate" />
 
 
-<meta name="date" content="2026-08-18" />
+<meta name="date" content="2026-12-02" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -199,7 +199,8 @@ div.csl-indent {
 <li class="chapter" data-level="3.2.1" data-path="locs-data-acq.html"><a href="locs-data-acq.html#rs-vis"><i class="fa fa-check"></i><b>3.2.1</b> Harmonizing siteSR site types</a></li>
 <li class="chapter" data-level="3.2.2" data-path="locs-data-acq.html"><a href="locs-data-acq.html#fl-wb-assignment"><i class="fa fa-check"></i><b>3.2.2</b> Assignment of NHD flowline and waterbodies</a></li>
 <li class="chapter" data-level="3.2.3" data-path="locs-data-acq.html"><a href="locs-data-acq.html#assessing-for-remote-sensing-visibility"><i class="fa fa-check"></i><b>3.2.3</b> Assessing for remote sensing visibility</a></li>
-<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.4</b> siteSR updates in AquaMatch</a></li>
+<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#site-grouping"><i class="fa fa-check"></i><b>3.2.4</b> Grouping sites to reduce redundant extraction</a></li>
+<li class="chapter" data-level="3.2.5" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.5</b> siteSR updates in AquaMatch</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="4" data-path="software-settings.html"><a href="software-settings.html"><i class="fa fa-check"></i><b>4</b> Satellite Data Acquisition Software and Settings</a>
@@ -248,7 +249,7 @@ div.csl-indent {
 <li class="chapter" data-level="7.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#raw-lakesr"><i class="fa fa-check"></i><b>7.1</b> Raw lakeSR &amp; siteSR stack collation</a></li>
 <li class="chapter" data-level="7.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#post-hoc-filters"><i class="fa fa-check"></i><b>7.2</b> Post-hoc filters</a>
 <ul>
-<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-truncation"><i class="fa fa-check"></i><b>7.2.1</b> Data Truncation</a></li>
+<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-rounding"><i class="fa fa-check"></i><b>7.2.1</b> Data Rounding</a></li>
 <li class="chapter" data-level="7.2.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-4-qa-summary"><i class="fa fa-check"></i><b>7.2.2</b> Landsat 4 QA Summary</a></li>
 <li class="chapter" data-level="7.2.3" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-5-qa-summary"><i class="fa fa-check"></i><b>7.2.3</b> Landsat 5 QA Summary</a></li>
 <li class="chapter" data-level="7.2.4" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-7-qa-summary"><i class="fa fa-check"></i><b>7.2.4</b> Landsat 7 QA Summary</a></li>
@@ -294,20 +295,26 @@ in <a href="post-hoc-qa.html#post-hoc-filters">7.2</a>.</p>
 <div id="raw-lakesr" class="section level2 hasAnchor" number="7.1">
 <h2><span class="header-section-number">7.1</span> Raw lakeSR &amp; siteSR stack collation<a href="post-hoc-qa.html#raw-lakesr" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>The data exported from the GEE tasks described in Section <a href="LS-SRST-pull.html#LS-SRST-pull">6</a>
-were collated into large compressed .feather files per DSWE type (DSWE1 and
-DSWE1a), per Landsat mission, and per path prefix. The path prefix subset is
+were collated into large compressed .parquet files (.feather files before
+v2026-10-29) per DSWE type (DSWE1 and DSWE1a), per Landsat mission group
+(Landsat 4-7 and Landsat 8-9), and per path prefix (the first two digits of the
+WRS-2 path). The path prefix subset is
 designed to reduce data corruption due to file size in the upload/download
 process to Google Drive, where the collated files are stored for posterity and
-to add functionality to this workflow. The Google Drive identifiers can be found
-at the folder path <code>c_collate_Landsat_data/out/</code> and can be accessed without
-special permissions by downstream users. Many of these files are quite large (on
+to add functionality to this workflow. The GEE exports summarize all DSWE types
+in each file, and the rows for each DSWE type are written to that DSWE type’s
+collated file during collation. For siteSR, the collated files published for
+v2026-10-29 are .feather files; later versions are .parquet files. The Google
+Drive identifiers can be found at the folder path <code>c_collate_Landsat_data/out/</code>
+(lakeSR) and <code>c_siteSR_stack/out/</code> (siteSR) and can be accessed without special
+permissions by downstream users. Many of these files are quite large (on
 the order of many gigabytes (“GBs”)) and are very difficult to handle outside of
 a programming or database environment. We provide these files for advanced users
-who wish to make changes to the QA or intermission handoff procedures. At the
-time of running the pipeline, we assigned a max vector size (‘R_MAX_VSIZE’) of
-40 GB using the .Renviron document in this repository and it was run on a
-machine with 64 GB of memory. If your system has less than 40 GB of memory, this
-portion of the workflow may not successfully run.</p>
+who wish to make changes to the QA or intermission handoff procedures. The
+collation and QA steps read and write the data in chunks, so memory use does not
+grow with the size of the files: on a machine with 64 GB of memory, each
+collation worker used up to ~3 GB and the QA steps up to ~7.5 GB (see the
+README for hardware and storage requirements).</p>
 </div>
 <div id="post-hoc-filters" class="section level2 hasAnchor" number="7.2">
 <h2><span class="header-section-number">7.2</span> Post-hoc filters<a href="post-hoc-qa.html#post-hoc-filters" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -369,21 +376,27 @@ appropriate to use in your analysis or whether there may be contamination of
 some kind that could impact the validity optical data. For instance, if your
 site is far from shore and the <code>flag_temp_min</code> is 2, it is possible there is
 either unidentified ice or unidentified cloud contamination.</p>
-<div id="data-truncation" class="section level3 hasAnchor" number="7.2.1">
-<h3><span class="header-section-number">7.2.1</span> Data Truncation<a href="post-hoc-qa.html#data-truncation" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="data-rounding" class="section level3 hasAnchor" number="7.2.1">
+<h3><span class="header-section-number">7.2.1</span> Data Rounding<a href="post-hoc-qa.html#data-rounding" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Data coming out of Google Earth Engine carry nearly unending significant digits
 due to the data aggregation that occurs in that step. Prior to exporting any
-final lakeSR or siteSR files, we also truncate optical data to 3 significant
-digits and thermal data to 2 significant digits.</p>
+final lakeSR or siteSR files, we round optical data (the <code>med_</code>, <code>mean_</code>, and
+<code>sd_</code> columns) to 3 decimal places for Landsat 4, 5, and 7, 4 decimal places
+for Landsat 8, and 5 decimal places for Landsat 9, based on the radiometric resolution of the sensors
+(see section <a href="LS-C2-SRST.html#sensor-resolution">5.2.2</a>), and thermal data to 2 decimal places for all missions. The thermal rounding is
+appropriate for Landsat 8 and 9 but overestimates the precision of Landsat 4, 5,
+and 7 (see section <a href="LS-C2-SRST.html#sensor-resolution">5.2.2</a>).
+Rounding is applied before the NIR/SWIR threshold filter, so the filter acts on
+the values that are published and no record in the final files breaks the
+threshold because of rounding. The rounding reflects radiometric resolution
+only and does not account for the accuracy of the Surface Reflectance product.</p>
 </div>
 <div id="landsat-4-qa-summary" class="section level3 hasAnchor" number="7.2.2">
 <h3><span class="header-section-number">7.2.2</span> Landsat 4 QA Summary<a href="post-hoc-qa.html#landsat-4-qa-summary" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<div class="float" id="fig:site-ls9-dswe1-drop">
-<img src="images/lakeSR/LT04_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 4’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 827,630 records, after post-hoc QA there were 384,324 records." />
+<div class="float" id="fig:lake-ls4-dswe1-drop">
+<img src="images/lakeSR/LT04_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 4’s quality filtering for DSWE1 (confident water) remote sensing summaries." />
 <div class="figcaption">Summary of rows retained during lakeSR Landsat 4’s quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-827,630 records, after post-hoc QA there were 384,324
-records.</div>
+(confident water) remote sensing summaries.</div>
 </div>
 <div class="float">
 <img src="images/siteSR/LT04_DSWE1_drop_summary.png" alt="Summary of rows retained during siteSR Landsat 4’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 496,827 records, after post-hoc QA there were 356,824 records." />
@@ -396,11 +409,9 @@ records.</div>
 <div id="landsat-5-qa-summary" class="section level3 hasAnchor" number="7.2.3">
 <h3><span class="header-section-number">7.2.3</span> Landsat 5 QA Summary<a href="post-hoc-qa.html#landsat-5-qa-summary" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div class="float">
-<img src="images/lakeSR/LT05_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 5’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 61,286,631 records, after post-hoc QA there were 35,285,627 records." />
+<img src="images/lakeSR/LT05_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 5’s quality filtering for DSWE1 (confident water) remote sensing summaries." />
 <div class="figcaption">Summary of rows retained during lakeSR Landsat 5’s quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-61,286,631 records, after post-hoc QA there were 35,285,627
-records.</div>
+(confident water) remote sensing summaries.</div>
 </div>
 <div class="float">
 <img src="images/siteSR/LT05_DSWE1_drop_summary.png" alt="Summary of rows retained during siteSR Landsat 5’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 89,645,418 records, after post-hoc QA there were 74,295,228 records." />
@@ -413,11 +424,9 @@ records.</div>
 <div id="landsat-7-qa-summary" class="section level3 hasAnchor" number="7.2.4">
 <h3><span class="header-section-number">7.2.4</span> Landsat 7 QA Summary<a href="post-hoc-qa.html#landsat-7-qa-summary" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div class="float">
-<img src="images/lakeSR/LE07_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 7’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 66,838,911 records, after post-hoc QA there were 37,409,839 records." />
+<img src="images/lakeSR/LE07_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR Landsat 7’s quality filtering for DSWE1 (confident water) remote sensing summaries." />
 <div class="figcaption">Summary of rows retained during lakeSR Landsat 7’s quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-66,838,911 records, after post-hoc QA there were 37,409,839
-records.</div>
+(confident water) remote sensing summaries.</div>
 </div>
 <div class="float">
 <img src="images/siteSR/LE07_DSWE1_drop_summary.png" alt="Summary of rows retained during siteSR Landsat 7’s quality filtering for DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 73,452,572 records, after post-hoc QA there were 61,650,399 records." />
@@ -430,11 +439,9 @@ records.</div>
 <div id="landsat-8-qa-summary" class="section level3 hasAnchor" number="7.2.5">
 <h3><span class="header-section-number">7.2.5</span> Landsat 8 QA Summary<a href="post-hoc-qa.html#landsat-8-qa-summary" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div class="float" id="fig:lake-ls8-dswe1-drop">
-<img src="images/lakeSR/LC08_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR quality filtering for Landsat 8 DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 23,152,027 records, after post-hoc QA there were 10,656,479 records." />
+<img src="images/lakeSR/LC08_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR quality filtering for Landsat 8 DSWE1 (confident water) remote sensing summaries." />
 <div class="figcaption">Summary of rows retained during lakeSR quality filtering for Landsat 8 DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-23,152,027 records, after post-hoc QA there were 10,656,479
-records.</div>
+(confident water) remote sensing summaries.</div>
 </div>
 <div class="float" id="fig:site-ls8-dswe1-drop">
 <img src="images/siteSR/LC08_DSWE1_drop_summary.png" alt="Summary of rows retained during siteSR quality filtering for Landsat 8 DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 83,945,134 records, after post-hoc QA there were 24,416,786 records." />
@@ -447,11 +454,9 @@ records.</div>
 <div id="landsat-9-qa-summary" class="section level3 hasAnchor" number="7.2.6">
 <h3><span class="header-section-number">7.2.6</span> Landsat 9 QA Summary<a href="post-hoc-qa.html#landsat-9-qa-summary" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div class="float" id="fig:lake-ls9-dswe1-drop">
-<img src="images/lakeSR/LC09_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR quality filtering for Landsat 9 DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 5,845,374 records, after post-hoc QA there were 2,733,304 records." />
+<img src="images/lakeSR/LC09_DSWE1_drop_summary.png" alt="Summary of rows retained during lakeSR quality filtering for Landsat 9 DSWE1 (confident water) remote sensing summaries." />
 <div class="figcaption">Summary of rows retained during lakeSR quality filtering for Landsat 9 DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-5,845,374 records, after post-hoc QA there were 2,733,304
-records.</div>
+(confident water) remote sensing summaries.</div>
 </div>
 <div class="float">
 <img src="images/siteSR/LC09_DSWE1_drop_summary.png" alt="Summary of rows retained during siteSR quality filtering for Landsat 9 DSWE1 (confident water) remote sensing summaries. Prior to post-hoc QA, there were 9,347,528 records, after post-hoc QA there were 6,753,349 records." />

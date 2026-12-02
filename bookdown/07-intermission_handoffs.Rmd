@@ -83,7 +83,8 @@ appropriate for the given mission, see Section \@ref(lakeSR-shoreline).
 Additionally, we removed data from this process when there was any detected
 cloud in the buffered area of the point (`prop_clouds` column), the metadata
 file for the scene contained more than 50% cloud cover (`CLOUD_COVER` column),
-and if either the `flag_temp_min` or `flag_temp_max` were 1. The thermal sensor
+and if either the `flag_temp_min` or `flag_temp_max` was not 0 (that is, the
+temperature was out of range or there were no thermal data). The thermal sensor
 values can be dramatically impacted by clouds and we wanted to take a step to
 reduce that carrying through this analysis.
 
@@ -114,7 +115,7 @@ defined by a random sample of 10,000 matches. For the purposes of this
 documentation, we only include figures and tables for the Deming regression
 (minimum likelihood estimation method) and DSWE1. Intercepts and slopes for all
 handoffs are available at the file path
-`e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv`
+`e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2026-10-29_QAv2026-10-29.csv`
 and figures for all handoffs are created when the pipeline is run.
 
 ## Gardner method
@@ -141,7 +142,7 @@ systematic differences are present between the two missions. We provide the
 Gardner method handoffs for continuity with the riverSR product for users who
 would like that interoperability. As with the Roy, et al. method, intercepts and
 slopes for all handoffs are available at the file path
-`e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv`
+`e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2026-10-29_QAv2026-10-29.csv`
 and figures for all handoffs are created when the pipeline is run.
 
 ## Implementing Roy Handoffs
@@ -249,7 +250,7 @@ is a 0 intercept, 0 slope line visual aide.
 
 ![](images/roy/residuals/med_Green_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg){width="600"}
 
-![](images/roy/handoffs/med_Red_LS7_to_LS8_DSWE1_roy_handoff.jpg){width="600"}
+![](images/roy/handoffs/med_Red_LS5_to_LS7_DSWE1_roy_handoff.jpg){width="600"}
 
 ![](images/roy/residuals/med_Red_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg){width="600"}
 
@@ -513,7 +514,7 @@ calculated and provide the coefficient tables and diagnostic figures for each
 method. Here, we walk through what applying those coefficients actually looks
 like for a single, densely-sampled lakeSR record, across all seven bands and
 four Landsat missions used in this pipeline (Landsat 5, 7, 8, and 9). We
-use `lakeSR_id` `1102_668` ("Nee Noshe Reservoir", CO) for this example: it has
+use Neenoshe Reservoir (CO) for this example: it has
 a long, well-populated record across missions (hundreds of observations per
 mission over multiple decades) and, unlike many small or narrow waterbodies in
 lakeSR, it passes the shoreline flags used to fit the handoff coefficients, so
@@ -533,10 +534,12 @@ First, we grab this site's location and shoreline flag information from the
 lakeSR POI file:
 
 ```{r dense-example-location, echo=TRUE}
-dense_id <- "1102_668"
-
 site_info <- a_poi_with_flags %>%
-  filter(lakeSR_id == dense_id)
+  filter(gnis_name == "Neenoshe Reservoir") %>%
+  slice_max(areasqkm, n = 1)
+
+dense_id <- site_info$lakeSR_id
+stopifnot("Expected exactly one lakeSR_id for the dense-record example" = length(dense_id) == 1)
 
 site_info %>%
   select(lakeSR_id, gnis_name, areasqkm, poi_Latitude, poi_Longitude,
@@ -562,13 +565,13 @@ the raw band data, QA columns, and scene id for this one site:
 band_cols <- c("med_Blue", "med_Green", "med_Red", "med_Nir",
                "med_Swir1", "med_Swir2", "med_SurfaceTemp")
 
-dense_files <- d_lakeSR_feather_files %>%
+dense_files <- d_lakeSR_files %>%
   as.character() %>%
   .[grepl("Landsat5|Landsat7|Landsat8|Landsat9", .)] %>%
   .[grepl("_DSWE1_", .)]
 
 dense_raw <- map_dfr(dense_files, function(fp) {
-  read_feather(repo_path(fp), as_data_frame = FALSE) %>%
+  read_ipc_file(repo_path(fp), as_data_frame = FALSE) %>%
     filter(lakeSR_id == dense_id) %>%
     select(lakeSR_id, date, mission, sat_id, prop_clouds, flag_temp_min,
            flag_temp_max, all_of(band_cols)) %>%
@@ -591,13 +594,15 @@ shoreline contamination in the relevant band group.
 
 ```{r dense-example-filter, echo=TRUE}
 metadata_LS457 <- read_csv(
-  repo_path(paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_",
-                    d_qa_version_identifier, ".csv")),
+  repo_path(paste0("d_qa_filter_sort/sort/", d_qa_version_identifier,
+                   "/lakeSR_metadata_LS457_export_",
+                   d_qa_version_identifier, ".csv")),
   show_col_types = FALSE) %>%
   select(sat_id, CLOUD_COVER)
 metadata_LS89 <- read_csv(
-  repo_path(paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_",
-                    d_qa_version_identifier, ".csv")),
+  repo_path(paste0("d_qa_filter_sort/sort/", d_qa_version_identifier,
+                   "/lakeSR_metadata_LS89_export_",
+                   d_qa_version_identifier, ".csv")),
   show_col_types = FALSE) %>%
   select(sat_id, CLOUD_COVER)
 metadata_all <- bind_rows(metadata_LS457, metadata_LS89)
@@ -625,7 +630,7 @@ qa_summary <- dense_raw %>%
 qa_summary %>%
   kable(
     format = "html",
-    caption = "Row counts per mission for lakeSR_id 1102_668 before and after the scene- and row-level QA filters."
+    caption = paste0("Row counts per mission for lakeSR_id ", dense_id, " before and after the scene- and row-level QA filters.")
   ) %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
   scroll_box(width = "100%")

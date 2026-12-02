@@ -35,20 +35,26 @@ in \@ref(post-hoc-filters).
 ## Raw lakeSR & siteSR stack collation {#raw-lakesr}
 
 The data exported from the GEE tasks described in Section \@ref(LS-SRST-pull)
-were collated into large compressed .feather files per DSWE type (DSWE1 and
-DSWE1a), per Landsat mission, and per path prefix. The path prefix subset is
+were collated into large compressed .parquet files (.feather files before
+v2026-10-29) per DSWE type (DSWE1 and DSWE1a), per Landsat mission group
+(Landsat 4-7 and Landsat 8-9), and per path prefix (the first two digits of the
+WRS-2 path). The path prefix subset is
 designed to reduce data corruption due to file size in the upload/download
 process to Google Drive, where the collated files are stored for posterity and
-to add functionality to this workflow. The Google Drive identifiers can be found
-at the folder path `c_collate_Landsat_data/out/` and can be accessed without
-special permissions by downstream users. Many of these files are quite large (on
+to add functionality to this workflow. The GEE exports summarize all DSWE types
+in each file, and the rows for each DSWE type are written to that DSWE type's
+collated file during collation. For siteSR, the collated files published for
+v2026-10-29 are .feather files; later versions are .parquet files. The Google
+Drive identifiers can be found at the folder path `c_collate_Landsat_data/out/`
+(lakeSR) and `c_siteSR_stack/out/` (siteSR) and can be accessed without special
+permissions by downstream users. Many of these files are quite large (on
 the order of many gigabytes ("GBs")) and are very difficult to handle outside of
 a programming or database environment. We provide these files for advanced users
-who wish to make changes to the QA or intermission handoff procedures. At the
-time of running the pipeline, we assigned a max vector size ('R_MAX_VSIZE') of
-40 GB using the .Renviron document in this repository and it was run on a
-machine with 64 GB of memory. If your system has less than 40 GB of memory, this
-portion of the workflow may not successfully run.
+who wish to make changes to the QA or intermission handoff procedures. The
+collation and QA steps read and write the data in chunks, so memory use does not
+grow with the size of the files: on a machine with 64 GB of memory, each
+collation worker used up to \~3 GB and the QA steps up to \~7.5 GB (see the
+README for hardware and storage requirements).
 
 ## Post-hoc filters {#post-hoc-filters}
 
@@ -115,19 +121,25 @@ some kind that could impact the validity optical data. For instance, if your
 site is far from shore and the `flag_temp_min` is 2, it is possible there is
 either unidentified ice or unidentified cloud contamination.
 
-### Data Truncation
+### Data Rounding {#data-rounding}
 
 Data coming out of Google Earth Engine carry nearly unending significant digits
 due to the data aggregation that occurs in that step. Prior to exporting any
-final lakeSR or siteSR files, we also truncate optical data to 3 significant
-digits and thermal data to 2 significant digits.
+final lakeSR or siteSR files, we round optical data (the `med_`, `mean_`, and
+`sd_` columns) to 3 decimal places for Landsat 4, 5, and 7, 4 decimal places
+for Landsat 8, and 5 decimal places for Landsat 9, based on the radiometric resolution of the sensors
+(see section \@ref(sensor-resolution)), and thermal data to 2 decimal places for all missions. The thermal rounding is
+appropriate for Landsat 8 and 9 but overestimates the precision of Landsat 4, 5,
+and 7 (see section \@ref(sensor-resolution)).
+Rounding is applied before the NIR/SWIR threshold filter, so the filter acts on
+the values that are published and no record in the final files breaks the
+threshold because of rounding. The rounding reflects radiometric resolution
+only and does not account for the accuracy of the Surface Reflectance product.
 
 ### Landsat 4 QA Summary
 
 ![Summary of rows retained during lakeSR Landsat 4's quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-827,630 records, after post-hoc QA there were 384,324
-records.](images/lakeSR/LT04_DSWE1_drop_summary.png){#fig:site-ls9-dswe1-drop}
+(confident water) remote sensing summaries.](images/lakeSR/LT04_DSWE1_drop_summary.png){#fig:lake-ls4-dswe1-drop}
 
 ![Summary of rows retained during siteSR Landsat 4's quality filtering for DSWE1
 (confident water) remote sensing summaries. Prior to post-hoc QA, there were
@@ -137,9 +149,7 @@ records.](images/siteSR/LT04_DSWE1_drop_summary.png)
 ### Landsat 5 QA Summary
 
 ![Summary of rows retained during lakeSR Landsat 5's quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-61,286,631 records, after post-hoc QA there were 35,285,627
-records.](images/lakeSR/LT05_DSWE1_drop_summary.png)
+(confident water) remote sensing summaries.](images/lakeSR/LT05_DSWE1_drop_summary.png)
 
 ![Summary of rows retained during siteSR Landsat 5's quality filtering for DSWE1
 (confident water) remote sensing summaries. Prior to post-hoc QA, there were
@@ -149,9 +159,7 @@ records.](images/siteSR/LT05_DSWE1_drop_summary.png)
 ### Landsat 7 QA Summary
 
 ![Summary of rows retained during lakeSR Landsat 7's quality filtering for DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-66,838,911 records, after post-hoc QA there were 37,409,839
-records.](images/lakeSR/LE07_DSWE1_drop_summary.png)
+(confident water) remote sensing summaries.](images/lakeSR/LE07_DSWE1_drop_summary.png)
 
 ![Summary of rows retained during siteSR Landsat 7's quality filtering for DSWE1
 (confident water) remote sensing summaries. Prior to post-hoc QA, there were
@@ -161,9 +169,7 @@ records.](images/siteSR/LE07_DSWE1_drop_summary.png)
 ### Landsat 8 QA Summary
 
 ![Summary of rows retained during lakeSR quality filtering for Landsat 8 DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-23,152,027 records, after post-hoc QA there were 10,656,479
-records.](images/lakeSR/LC08_DSWE1_drop_summary.png){#fig:lake-ls8-dswe1-drop}
+(confident water) remote sensing summaries.](images/lakeSR/LC08_DSWE1_drop_summary.png){#fig:lake-ls8-dswe1-drop}
 
 ![Summary of rows retained during siteSR quality filtering for Landsat 8 DSWE1
 (confident water) remote sensing summaries. Prior to post-hoc QA, there were
@@ -173,9 +179,7 @@ records.](images/siteSR/LC08_DSWE1_drop_summary.png){#fig:site-ls8-dswe1-drop}
 ### Landsat 9 QA Summary
 
 ![Summary of rows retained during lakeSR quality filtering for Landsat 9 DSWE1
-(confident water) remote sensing summaries. Prior to post-hoc QA, there were
-5,845,374 records, after post-hoc QA there were 2,733,304
-records.](images/lakeSR/LC09_DSWE1_drop_summary.png){#fig:lake-ls9-dswe1-drop}
+(confident water) remote sensing summaries.](images/lakeSR/LC09_DSWE1_drop_summary.png){#fig:lake-ls9-dswe1-drop}
 
 ![Summary of rows retained during siteSR quality filtering for Landsat 9 DSWE1
 (confident water) remote sensing summaries. Prior to post-hoc QA, there were

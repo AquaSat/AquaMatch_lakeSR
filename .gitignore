@@ -11,26 +11,27 @@ env/
 a_Calculate_Centers/mid/*
 a_Calculate_Centers/out/*
 a_Calculate_Centers/nhd/*
-!a_Calculate_Centers/out/poi_flagged_drive_ids.csv
+!a_Calculate_Centers/out/poi_flagged_drive_ids_v*.csv
+!a_Calculate_Centers/out/lakeSR_NHD_manifest_*.csv
 
 b_pull_Landsat_SRST_poi/mid/*
 b_pull_Landsat_SRST_poi/out/*
-#track drive ids in b group
-!b_pull_Landsat_SRST_poi/out/yml_drive_ids.csv
+b_pull_Landsat_SRST_poi/py/__pycache__/*
+!b_pull_Landsat_SRST_poi/out/yml_drive_ids_v*.csv
 
 c_collate_Landsat_data/down/*
 c_collate_Landsat_data/mid/*
-!c_collate_Landsat_data/out/raw_collated_files_drive_ids_v2025-02-12.csv
+!c_collate_Landsat_data/out/raw_collated_files_drive_ids_v*.csv
 
 d_qa_filter_sort/qa/*
 d_qa_filter_sort/sort/*
 d_qa_filter_sort/out/*
-!d_qa_filteR_sort/out/Landsat_sorted_files_drive_ids_v2025-06-04.csv
-!d_qa_filteR_sort/out/Landsat_QA_feather_files_drive_ids_v2025-06-04.csv
+!d_qa_filter_sort/out/Landsat_QA_feather_files_drive_ids_v*.csv
+!d_qa_filter_sort/out/Landsat_metadata_export_drive_ids_v*.csv
 
 e_calculate_handoffs/gardner/*
 e_calculate_handoffs/roy/*
-!e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv
+!e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv*_QAv*.csv
 
 y_siteSR_targets/out/*
 

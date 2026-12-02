@@ -107,12 +107,13 @@ if (config::get(config = general_config)$update_bookdown) {
     # render bookdown, add req's of the above files in command prompt 
     tar_target(name = render_bookdown,
                command = {
-                 # needed for row drop figs
-                 d_qa_Landsat_files
+                 # needed for row drop figs (made with the lakeSR files)
                  move_siteSR_drop_images
                  move_lakeSR_drop_images
+                 # needed for site-grouping examples
+                 c_crosswalk_examples
                  # needed for dense-record handoff example
-                 d_lakeSR_feather_files
+                 d_lakeSR_files
                  d_qa_version_identifier
                  # needed for correction figs
                  e_calculate_gardner_LS5_to_LS7
@@ -139,9 +140,10 @@ if (config::get(config = general_config)$update_bookdown) {
                  render_book(input = "bookdown/",
                              params = list(
                                poi = a_poi_with_flags,
-                               locs_run_date = lakeSR_config$collated_version,
+                               locs_run_date = d_gee_version_identifier,
                                sites = a_sites_with_NHD_info,
                                visible_sites = b_visible_sites,
+                               crosswalk_examples = c_crosswalk_examples,
                                LS5_for57 = e_LS5_forLS57corr_quantiles,
                                LS7_for57 = e_LS7_forLS57corr_quantiles,
                                LS7_for78 = e_LS7_forLS78corr_quantiles,
@@ -151,7 +153,7 @@ if (config::get(config = general_config)$update_bookdown) {
                                coefficients = e_collated_handoffs
                              ))
                },
-               packages = c("tidyverse", "bookdown", "sf", "tigris", "nhdplusTools", 
+               packages = c("tidyverse", "bookdown", "sf", "tigris",
                             "tmap", "googledrive", "arrow", "kableExtra", "cowplot",
                             "ggthemes", "USA.state.boundaries"),
                deployment = "main")

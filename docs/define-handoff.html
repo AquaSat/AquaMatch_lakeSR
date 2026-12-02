@@ -23,7 +23,7 @@
 <meta name="author" content="ROSSyndicate" />
 
 
-<meta name="date" content="2026-08-18" />
+<meta name="date" content="2026-12-02" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -199,7 +199,8 @@ div.csl-indent {
 <li class="chapter" data-level="3.2.1" data-path="locs-data-acq.html"><a href="locs-data-acq.html#rs-vis"><i class="fa fa-check"></i><b>3.2.1</b> Harmonizing siteSR site types</a></li>
 <li class="chapter" data-level="3.2.2" data-path="locs-data-acq.html"><a href="locs-data-acq.html#fl-wb-assignment"><i class="fa fa-check"></i><b>3.2.2</b> Assignment of NHD flowline and waterbodies</a></li>
 <li class="chapter" data-level="3.2.3" data-path="locs-data-acq.html"><a href="locs-data-acq.html#assessing-for-remote-sensing-visibility"><i class="fa fa-check"></i><b>3.2.3</b> Assessing for remote sensing visibility</a></li>
-<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.4</b> siteSR updates in AquaMatch</a></li>
+<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#site-grouping"><i class="fa fa-check"></i><b>3.2.4</b> Grouping sites to reduce redundant extraction</a></li>
+<li class="chapter" data-level="3.2.5" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.5</b> siteSR updates in AquaMatch</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="4" data-path="software-settings.html"><a href="software-settings.html"><i class="fa fa-check"></i><b>4</b> Satellite Data Acquisition Software and Settings</a>
@@ -248,7 +249,7 @@ div.csl-indent {
 <li class="chapter" data-level="7.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#raw-lakesr"><i class="fa fa-check"></i><b>7.1</b> Raw lakeSR &amp; siteSR stack collation</a></li>
 <li class="chapter" data-level="7.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#post-hoc-filters"><i class="fa fa-check"></i><b>7.2</b> Post-hoc filters</a>
 <ul>
-<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-truncation"><i class="fa fa-check"></i><b>7.2.1</b> Data Truncation</a></li>
+<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-rounding"><i class="fa fa-check"></i><b>7.2.1</b> Data Rounding</a></li>
 <li class="chapter" data-level="7.2.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-4-qa-summary"><i class="fa fa-check"></i><b>7.2.2</b> Landsat 4 QA Summary</a></li>
 <li class="chapter" data-level="7.2.3" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-5-qa-summary"><i class="fa fa-check"></i><b>7.2.3</b> Landsat 5 QA Summary</a></li>
 <li class="chapter" data-level="7.2.4" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-7-qa-summary"><i class="fa fa-check"></i><b>7.2.4</b> Landsat 7 QA Summary</a></li>
@@ -327,7 +328,8 @@ appropriate for the given mission, see Section <a href="locs-data-acq.html#lakeS
 Additionally, we removed data from this process when there was any detected
 cloud in the buffered area of the point (<code>prop_clouds</code> column), the metadata
 file for the scene contained more than 50% cloud cover (<code>CLOUD_COVER</code> column),
-and if either the <code>flag_temp_min</code> or <code>flag_temp_max</code> were 1. The thermal sensor
+and if either the <code>flag_temp_min</code> or <code>flag_temp_max</code> was not 0 (that is, the
+temperature was out of range or there were no thermal data). The thermal sensor
 values can be dramatically impacted by clouds and we wanted to take a step to
 reduce that carrying through this analysis.</p>
 </div>
@@ -359,7 +361,7 @@ defined by a random sample of 10,000 matches. For the purposes of this
 documentation, we only include figures and tables for the Deming regression
 (minimum likelihood estimation method) and DSWE1. Intercepts and slopes for all
 handoffs are available at the file path
-<code>e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv</code>
+<code>e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2026-10-29_QAv2026-10-29.csv</code>
 and figures for all handoffs are created when the pipeline is run.</p>
 </div>
 <div id="gardner-method" class="section level2 hasAnchor" number="8.3">
@@ -385,7 +387,7 @@ systematic differences are present between the two missions. We provide the
 Gardner method handoffs for continuity with the riverSR product for users who
 would like that interoperability. As with the Roy, et al. method, intercepts and
 slopes for all handoffs are available at the file path
-<code>e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2025-02-12_QAv2025-06-04.csv</code>
+<code>e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv2026-10-29_QAv2026-10-29.csv</code>
 and figures for all handoffs are created when the pipeline is run.</p>
 </div>
 <div id="implementing-roy-handoffs" class="section level2 hasAnchor" number="8.4">
@@ -407,12 +409,12 @@ table of the coefficients for each DSWE1 MLE handoff.</p>
 <tr class="odd">
 <td align="left">Landsat 5</td>
 <td align="left">Landsat 7</td>
-<td align="left">3,801,943</td>
+<td align="left">5,305,194</td>
 </tr>
 <tr class="even">
 <td align="left">Landsat 7</td>
 <td align="left">Landsat 8</td>
-<td align="left">909,806</td>
+<td align="left">2,901,579</td>
 </tr>
 </tbody>
 </table>
@@ -481,135 +483,13 @@ LS7
 -0.001
 </td>
 <td style="text-align:center;width: auto; ">
-1.006
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.199
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Green
-</td>
-<td style="text-align:center;width: auto; ">
--0.004
-</td>
-<td style="text-align:center;width: auto; ">
-0.976
-</td>
-<td style="text-align:center;width: auto; ">
--0.004
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Red
-</td>
-<td style="text-align:center;width: auto; ">
--0.005
-</td>
-<td style="text-align:center;width: auto; ">
-1.017
-</td>
-<td style="text-align:center;width: auto; ">
--0.008
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Nir
-</td>
-<td style="text-align:center;width: auto; ">
--0.002
-</td>
-<td style="text-align:center;width: auto; ">
-0.985
-</td>
-<td style="text-align:center;width: auto; ">
--0.006
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir1
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.735
-</td>
-<td style="text-align:center;width: auto; ">
--0.008
-</td>
-<td style="text-align:center;width: auto; ">
-0.098
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir2
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.735
+1.021
 </td>
 <td style="text-align:center;width: auto; ">
 -0.007
 </td>
 <td style="text-align:center;width: auto; ">
-0.084
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_SurfaceTemp
-</td>
-<td style="text-align:center;width: auto; ">
-7.148
-</td>
-<td style="text-align:center;width: auto; ">
-0.973
-</td>
-<td style="text-align:center;width: auto; ">
-273.150
-</td>
-<td style="text-align:center;width: auto; ">
-313.020
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Blue
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
-LS8
-</td>
-<td style="text-align:center;width: auto; ">
-0.013
-</td>
-<td style="text-align:center;width: auto; ">
-1.302
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.182
+0.197
 </td>
 </tr>
 <tr>
@@ -617,132 +497,7 @@ LS8
 med_Green
 </td>
 <td style="text-align:center;width: auto; ">
-0.009
-</td>
-<td style="text-align:center;width: auto; ">
-1.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.000
-</td>
-<td style="text-align:center;width: auto; ">
-0.199
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Red
-</td>
-<td style="text-align:center;width: auto; ">
-0.009
-</td>
-<td style="text-align:center;width: auto; ">
-1.034
-</td>
-<td style="text-align:center;width: auto; ">
--0.010
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Nir
-</td>
-<td style="text-align:center;width: auto; ">
-0.013
-</td>
-<td style="text-align:center;width: auto; ">
-1.015
-</td>
-<td style="text-align:center;width: auto; ">
--0.010
-</td>
-<td style="text-align:center;width: auto; ">
-0.199
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir1
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-1.257
-</td>
-<td style="text-align:center;width: auto; ">
--0.010
-</td>
-<td style="text-align:center;width: auto; ">
-0.099
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir2
-</td>
-<td style="text-align:center;width: auto; ">
--0.001
-</td>
-<td style="text-align:center;width: auto; ">
-1.308
-</td>
-<td style="text-align:center;width: auto; ">
--0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.091
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_SurfaceTemp
-</td>
-<td style="text-align:center;width: auto; ">
-16.937
-</td>
-<td style="text-align:center;width: auto; ">
-0.937
-</td>
-<td style="text-align:center;width: auto; ">
-273.150
-</td>
-<td style="text-align:center;width: auto; ">
-313.040
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Blue
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="14">
-DSWE1a
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
-LS5
-</td>
-<td style="text-align:center;width: auto; ">
--0.002
-</td>
-<td style="text-align:center;width: auto; ">
-1.030
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.199
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Green
-</td>
-<td style="text-align:center;width: auto; ">
--0.004
+-0.003
 </td>
 <td style="text-align:center;width: auto; ">
 0.987
@@ -759,13 +514,13 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
--0.005
+-0.004
 </td>
 <td style="text-align:center;width: auto; ">
-1.040
+1.028
 </td>
 <td style="text-align:center;width: auto; ">
--0.008
+-0.007
 </td>
 <td style="text-align:center;width: auto; ">
 0.200
@@ -776,10 +531,257 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+0.974
+</td>
+<td style="text-align:center;width: auto; ">
+-0.006
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir1
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.916
+</td>
+<td style="text-align:center;width: auto; ">
+-0.008
+</td>
+<td style="text-align:center;width: auto; ">
+0.101
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir2
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.969
+</td>
+<td style="text-align:center;width: auto; ">
+-0.007
+</td>
+<td style="text-align:center;width: auto; ">
+0.086
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_SurfaceTemp
+</td>
+<td style="text-align:center;width: auto; ">
+1.229
+</td>
+<td style="text-align:center;width: auto; ">
+0.996
+</td>
+<td style="text-align:center;width: auto; ">
+273.150
+</td>
+<td style="text-align:center;width: auto; ">
+313.100
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Blue
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
+LS8
+</td>
+<td style="text-align:center;width: auto; ">
+0.011
+</td>
+<td style="text-align:center;width: auto; ">
+0.989
+</td>
+<td style="text-align:center;width: auto; ">
+-0.010
+</td>
+<td style="text-align:center;width: auto; ">
+0.194
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Green
+</td>
+<td style="text-align:center;width: auto; ">
+0.009
+</td>
+<td style="text-align:center;width: auto; ">
+0.947
+</td>
+<td style="text-align:center;width: auto; ">
+-0.002
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Red
+</td>
+<td style="text-align:center;width: auto; ">
+0.007
+</td>
+<td style="text-align:center;width: auto; ">
+0.980
+</td>
+<td style="text-align:center;width: auto; ">
+-0.006
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Nir
+</td>
+<td style="text-align:center;width: auto; ">
+0.008
+</td>
+<td style="text-align:center;width: auto; ">
+1.217
+</td>
+<td style="text-align:center;width: auto; ">
+-0.006
+</td>
+<td style="text-align:center;width: auto; ">
+0.199
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir1
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+1.554
+</td>
+<td style="text-align:center;width: auto; ">
+-0.002
+</td>
+<td style="text-align:center;width: auto; ">
+0.098
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir2
+</td>
+<td style="text-align:center;width: auto; ">
+-0.001
+</td>
+<td style="text-align:center;width: auto; ">
+1.483
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.084
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_SurfaceTemp
+</td>
+<td style="text-align:center;width: auto; ">
+10.318
+</td>
+<td style="text-align:center;width: auto; ">
+0.961
+</td>
+<td style="text-align:center;width: auto; ">
+273.150
+</td>
+<td style="text-align:center;width: auto; ">
+312.710
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Blue
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="14">
+DSWE1a
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
+LS5
+</td>
+<td style="text-align:center;width: auto; ">
+-0.001
+</td>
+<td style="text-align:center;width: auto; ">
+1.001
+</td>
+<td style="text-align:center;width: auto; ">
+-0.007
+</td>
+<td style="text-align:center;width: auto; ">
+0.197
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Green
+</td>
+<td style="text-align:center;width: auto; ">
 -0.003
 </td>
 <td style="text-align:center;width: auto; ">
-1.012
+0.979
+</td>
+<td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Red
+</td>
+<td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+1.016
+</td>
+<td style="text-align:center;width: auto; ">
+-0.007
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Nir
+</td>
+<td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+0.976
 </td>
 <td style="text-align:center;width: auto; ">
 -0.006
@@ -796,13 +798,13 @@ med_Swir1
 0.001
 </td>
 <td style="text-align:center;width: auto; ">
-0.798
+0.905
 </td>
 <td style="text-align:center;width: auto; ">
 -0.008
 </td>
 <td style="text-align:center;width: auto; ">
-0.098
+0.101
 </td>
 </tr>
 <tr>
@@ -813,13 +815,13 @@ med_Swir2
 0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.853
+0.939
 </td>
 <td style="text-align:center;width: auto; ">
 -0.007
 </td>
 <td style="text-align:center;width: auto; ">
-0.084
+0.086
 </td>
 </tr>
 <tr>
@@ -827,16 +829,16 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
-7.173
+-0.390
 </td>
 <td style="text-align:center;width: auto; ">
-0.973
+1.002
 </td>
 <td style="text-align:center;width: auto; ">
 273.150
 </td>
 <td style="text-align:center;width: auto; ">
-313.020
+313.100
 </td>
 </tr>
 <tr>
@@ -850,13 +852,13 @@ LS8
 0.012
 </td>
 <td style="text-align:center;width: auto; ">
-1.359
+0.936
 </td>
 <td style="text-align:center;width: auto; ">
 -0.010
 </td>
 <td style="text-align:center;width: auto; ">
-0.182
+0.194
 </td>
 </tr>
 <tr>
@@ -867,13 +869,13 @@ med_Green
 0.009
 </td>
 <td style="text-align:center;width: auto; ">
-1.006
+0.932
 </td>
 <td style="text-align:center;width: auto; ">
-0.000
+-0.002
 </td>
 <td style="text-align:center;width: auto; ">
-0.199
+0.200
 </td>
 </tr>
 <tr>
@@ -881,13 +883,13 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
-0.009
+0.007
 </td>
 <td style="text-align:center;width: auto; ">
-1.040
+0.970
 </td>
 <td style="text-align:center;width: auto; ">
--0.010
+-0.006
 </td>
 <td style="text-align:center;width: auto; ">
 0.200
@@ -898,13 +900,13 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
-0.015
+0.009
 </td>
 <td style="text-align:center;width: auto; ">
-0.899
+1.171
 </td>
 <td style="text-align:center;width: auto; ">
--0.010
+-0.006
 </td>
 <td style="text-align:center;width: auto; ">
 0.199
@@ -915,16 +917,16 @@ med_Nir
 med_Swir1
 </td>
 <td style="text-align:center;width: auto; ">
-0.000
+0.001
 </td>
 <td style="text-align:center;width: auto; ">
-1.292
+1.409
 </td>
 <td style="text-align:center;width: auto; ">
--0.010
+-0.002
 </td>
 <td style="text-align:center;width: auto; ">
-0.100
+0.098
 </td>
 </tr>
 <tr>
@@ -932,16 +934,16 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
--0.002
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-1.392
+1.320
 </td>
 <td style="text-align:center;width: auto; ">
--0.001
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.092
+0.084
 </td>
 </tr>
 <tr>
@@ -949,16 +951,16 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
-19.562
+9.771
 </td>
 <td style="text-align:center;width: auto; ">
-0.927
+0.963
 </td>
 <td style="text-align:center;width: auto; ">
 273.150
 </td>
 <td style="text-align:center;width: auto; ">
-313.090
+312.710
 </td>
 </tr>
 </tbody>
@@ -1026,16 +1028,16 @@ LS7
 LS8
 </td>
 <td style="text-align:center;width: auto; ">
+-0.011
+</td>
+<td style="text-align:center;width: auto; ">
+1.011
+</td>
+<td style="text-align:center;width: auto; ">
 -0.010
 </td>
 <td style="text-align:center;width: auto; ">
-0.768
-</td>
-<td style="text-align:center;width: auto; ">
--0.008
-</td>
-<td style="text-align:center;width: auto; ">
-0.195
+0.194
 </td>
 </tr>
 <tr>
@@ -1046,132 +1048,10 @@ med_Green
 -0.009
 </td>
 <td style="text-align:center;width: auto; ">
-0.991
+1.056
 </td>
 <td style="text-align:center;width: auto; ">
--0.006
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Red
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.967
-</td>
-<td style="text-align:center;width: auto; ">
--0.008
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Nir
-</td>
-<td style="text-align:center;width: auto; ">
--0.013
-</td>
-<td style="text-align:center;width: auto; ">
-0.985
-</td>
-<td style="text-align:center;width: auto; ">
--0.010
-</td>
-<td style="text-align:center;width: auto; ">
-0.200
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir1
-</td>
-<td style="text-align:center;width: auto; ">
--0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.796
-</td>
-<td style="text-align:center;width: auto; ">
--0.005
-</td>
-<td style="text-align:center;width: auto; ">
-0.095
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir2
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.765
-</td>
-<td style="text-align:center;width: auto; ">
--0.006
-</td>
-<td style="text-align:center;width: auto; ">
-0.082
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_SurfaceTemp
-</td>
-<td style="text-align:center;width: auto; ">
--18.088
-</td>
-<td style="text-align:center;width: auto; ">
-1.068
-</td>
-<td style="text-align:center;width: auto; ">
-273.150
-</td>
-<td style="text-align:center;width: auto; ">
-313.030
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Blue
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
-DSWE1a
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.736
-</td>
-<td style="text-align:center;width: auto; ">
--0.008
-</td>
-<td style="text-align:center;width: auto; ">
-0.195
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Green
-</td>
-<td style="text-align:center;width: auto; ">
--0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.994
-</td>
-<td style="text-align:center;width: auto; ">
--0.006
+-0.004
 </td>
 <td style="text-align:center;width: auto; ">
 0.200
@@ -1182,13 +1062,13 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
--0.008
+-0.007
 </td>
 <td style="text-align:center;width: auto; ">
-0.962
+1.020
 </td>
 <td style="text-align:center;width: auto; ">
--0.008
+-0.010
 </td>
 <td style="text-align:center;width: auto; ">
 0.200
@@ -1199,13 +1079,13 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
--0.017
+-0.007
 </td>
 <td style="text-align:center;width: auto; ">
-1.112
+0.822
 </td>
 <td style="text-align:center;width: auto; ">
--0.010
+-0.009
 </td>
 <td style="text-align:center;width: auto; ">
 0.200
@@ -1219,13 +1099,13 @@ med_Swir1
 0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.774
+0.644
 </td>
 <td style="text-align:center;width: auto; ">
--0.005
+-0.004
 </td>
 <td style="text-align:center;width: auto; ">
-0.098
+0.097
 </td>
 </tr>
 <tr>
@@ -1233,16 +1113,16 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
-0.001
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.719
+0.674
 </td>
 <td style="text-align:center;width: auto; ">
 -0.006
 </td>
 <td style="text-align:center;width: auto; ">
-0.082
+0.084
 </td>
 </tr>
 <tr>
@@ -1250,16 +1130,138 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
--21.097
+-10.739
 </td>
 <td style="text-align:center;width: auto; ">
-1.078
+1.040
 </td>
 <td style="text-align:center;width: auto; ">
 273.150
 </td>
 <td style="text-align:center;width: auto; ">
-313.030
+311.520
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Blue
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
+DSWE1a
+</td>
+<td style="text-align:center;width: auto; ">
+-0.013
+</td>
+<td style="text-align:center;width: auto; ">
+1.068
+</td>
+<td style="text-align:center;width: auto; ">
+-0.010
+</td>
+<td style="text-align:center;width: auto; ">
+0.194
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Green
+</td>
+<td style="text-align:center;width: auto; ">
+-0.009
+</td>
+<td style="text-align:center;width: auto; ">
+1.073
+</td>
+<td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Red
+</td>
+<td style="text-align:center;width: auto; ">
+-0.007
+</td>
+<td style="text-align:center;width: auto; ">
+1.031
+</td>
+<td style="text-align:center;width: auto; ">
+-0.010
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Nir
+</td>
+<td style="text-align:center;width: auto; ">
+-0.007
+</td>
+<td style="text-align:center;width: auto; ">
+0.854
+</td>
+<td style="text-align:center;width: auto; ">
+-0.009
+</td>
+<td style="text-align:center;width: auto; ">
+0.200
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir1
+</td>
+<td style="text-align:center;width: auto; ">
+-0.001
+</td>
+<td style="text-align:center;width: auto; ">
+0.710
+</td>
+<td style="text-align:center;width: auto; ">
+-0.004
+</td>
+<td style="text-align:center;width: auto; ">
+0.099
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir2
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.757
+</td>
+<td style="text-align:center;width: auto; ">
+-0.006
+</td>
+<td style="text-align:center;width: auto; ">
+0.084
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_SurfaceTemp
+</td>
+<td style="text-align:center;width: auto; ">
+-10.150
+</td>
+<td style="text-align:center;width: auto; ">
+1.038
+</td>
+<td style="text-align:center;width: auto; ">
+273.150
+</td>
+<td style="text-align:center;width: auto; ">
+311.520
 </td>
 </tr>
 </tbody>
@@ -1292,7 +1294,7 @@ is a 0 intercept, 0 slope line visual aide.</p>
 <p><img src="images/roy/residuals/med_Blue_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg" width="600" /></p>
 <p><img src="images/roy/handoffs/med_Green_LS5_to_LS7_DSWE1_roy_handoff.jpg" width="600" /></p>
 <p><img src="images/roy/residuals/med_Green_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg" width="600" /></p>
-<p><img src="images/roy/handoffs/med_Red_LS7_to_LS8_DSWE1_roy_handoff.jpg" width="600" /></p>
+<p><img src="images/roy/handoffs/med_Red_LS5_to_LS7_DSWE1_roy_handoff.jpg" width="600" /></p>
 <p><img src="images/roy/residuals/med_Red_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg" width="600" /></p>
 <p><img src="images/roy/handoffs/med_Nir_LS5_to_LS7_DSWE1_roy_handoff.jpg" width="600" /></p>
 <p><img src="images/roy/residuals/med_Nir_LS5_to_LS7_DSWE1_roy_deming_residuals.jpg" width="600" /></p>
@@ -1365,8 +1367,8 @@ is a 0 intercept, 0 slope line visual aide.</p>
 <td align="left">Landsat 7</td>
 <td align="left">1999-04-15</td>
 <td align="left">2013-02-11</td>
-<td align="left">5,645,104</td>
-<td align="left">13,241,536</td>
+<td align="left">3,582,895</td>
+<td align="left">5,286,379</td>
 </tr>
 <tr class="even">
 <td align="left">Landsat 7</td>
@@ -1374,8 +1376,8 @@ is a 0 intercept, 0 slope line visual aide.</p>
 <td align="left">Landsat 7, Landsat8</td>
 <td align="left">2013-02-11</td>
 <td align="left">2022-04-16</td>
-<td align="left">13,655,459</td>
-<td align="left">2,722,951</td>
+<td align="left">2,323,404</td>
+<td align="left">2,477,309</td>
 </tr>
 </tbody>
 </table>
@@ -1444,19 +1446,19 @@ LS5
 LS7
 </td>
 <td style="text-align:center;width: auto; ">
-0.005
+0.002
 </td>
 <td style="text-align:center;width: auto; ">
-0.681
+0.864
 </td>
 <td style="text-align:center;width: auto; ">
-2.054
+1.872
 </td>
 <td style="text-align:center;width: auto; ">
-0.010
+0.009
 </td>
 <td style="text-align:center;">
-0.097
+0.094
 </td>
 </tr>
 <tr>
@@ -1464,19 +1466,19 @@ LS7
 med_Green
 </td>
 <td style="text-align:center;width: auto; ">
-0.006
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.603
+0.832
 </td>
 <td style="text-align:center;width: auto; ">
-1.242
+1.019
 </td>
 <td style="text-align:center;width: auto; ">
-0.012
+0.010
 </td>
 <td style="text-align:center;">
-0.143
+0.140
 </td>
 </tr>
 <tr>
@@ -1484,19 +1486,19 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
-0.002
+-0.002
 </td>
 <td style="text-align:center;width: auto; ">
-0.773
+0.927
 </td>
 <td style="text-align:center;width: auto; ">
-0.013
+0.589
 </td>
 <td style="text-align:center;width: auto; ">
-0.007
+0.006
 </td>
 <td style="text-align:center;">
-0.149
+0.140
 </td>
 </tr>
 <tr>
@@ -1504,19 +1506,19 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
-0.000
+-0.003
 </td>
 <td style="text-align:center;width: auto; ">
-0.920
+0.839
 </td>
 <td style="text-align:center;width: auto; ">
--1.545
+0.983
 </td>
 <td style="text-align:center;width: auto; ">
-0.011
+0.009
 </td>
 <td style="text-align:center;">
-0.126
+0.113
 </td>
 </tr>
 <tr>
@@ -1524,16 +1526,16 @@ med_Nir
 med_Swir1
 </td>
 <td style="text-align:center;width: auto; ">
-0.002
+0.001
 </td>
 <td style="text-align:center;width: auto; ">
-0.690
+0.791
 </td>
 <td style="text-align:center;width: auto; ">
-2.427
+2.522
 </td>
 <td style="text-align:center;width: auto; ">
-0.002
+0.001
 </td>
 <td style="text-align:center;">
 0.053
@@ -1544,19 +1546,19 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
-0.001
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.682
+0.803
 </td>
 <td style="text-align:center;width: auto; ">
-3.426
+3.410
 </td>
 <td style="text-align:center;width: auto; ">
 -0.002
 </td>
 <td style="text-align:center;">
-0.040
+0.042
 </td>
 </tr>
 <tr>
@@ -1564,19 +1566,19 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
-245.528
+707.148
 </td>
 <td style="text-align:center;width: auto; ">
--0.664
+-3.913
 </td>
 <td style="text-align:center;width: auto; ">
-0.003
+0.009
 </td>
 <td style="text-align:center;width: auto; ">
-274.170
+274.110
 </td>
 <td style="text-align:center;">
-304.320
+305.700
 </td>
 </tr>
 <tr>
@@ -1587,19 +1589,19 @@ med_Blue
 LS8
 </td>
 <td style="text-align:center;width: auto; ">
-0.010
+0.009
 </td>
 <td style="text-align:center;width: auto; ">
-1.239
+1.301
 </td>
 <td style="text-align:center;width: auto; ">
--3.425
+-3.512
 </td>
 <td style="text-align:center;width: auto; ">
 0.001
 </td>
 <td style="text-align:center;">
-0.090
+0.086
 </td>
 </tr>
 <tr>
@@ -1607,19 +1609,19 @@ LS8
 med_Green
 </td>
 <td style="text-align:center;width: auto; ">
-0.008
+0.007
 </td>
 <td style="text-align:center;width: auto; ">
-0.746
+1.138
 </td>
 <td style="text-align:center;width: auto; ">
-1.005
+-1.503
 </td>
 <td style="text-align:center;width: auto; ">
-0.005
+0.004
 </td>
 <td style="text-align:center;">
-0.131
+0.132
 </td>
 </tr>
 <tr>
@@ -1627,19 +1629,19 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
-0.007
+0.006
 </td>
 <td style="text-align:center;width: auto; ">
-0.898
+1.118
 </td>
 <td style="text-align:center;width: auto; ">
-0.444
+-1.529
 </td>
 <td style="text-align:center;width: auto; ">
--0.002
+0.000
 </td>
 <td style="text-align:center;">
-0.123
+0.137
 </td>
 </tr>
 <tr>
@@ -1647,19 +1649,19 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
-0.013
+0.008
 </td>
 <td style="text-align:center;width: auto; ">
-0.733
+1.390
 </td>
 <td style="text-align:center;width: auto; ">
-0.513
+-4.152
 </td>
 <td style="text-align:center;width: auto; ">
--0.003
+-0.001
 </td>
 <td style="text-align:center;">
-0.099
+0.086
 </td>
 </tr>
 <tr>
@@ -1667,16 +1669,16 @@ med_Nir
 med_Swir1
 </td>
 <td style="text-align:center;width: auto; ">
-0.003
+0.001
 </td>
 <td style="text-align:center;width: auto; ">
-0.928
+1.656
 </td>
 <td style="text-align:center;width: auto; ">
--0.284
+-11.410
 </td>
 <td style="text-align:center;width: auto; ">
-0.000
+0.001
 </td>
 <td style="text-align:center;">
 0.047
@@ -1687,302 +1689,13 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.971
-</td>
-<td style="text-align:center;width: auto; ">
--1.414
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;">
-0.037
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_SurfaceTemp
-</td>
-<td style="text-align:center;width: auto; ">
-387.600
-</td>
-<td style="text-align:center;width: auto; ">
--1.604
-</td>
-<td style="text-align:center;width: auto; ">
-0.004
-</td>
-<td style="text-align:center;width: auto; ">
-273.890
-</td>
-<td style="text-align:center;">
-304.540
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Blue
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="14">
-DSWE1a
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
-LS5
-</td>
-<td style="text-align:center;width: auto; ">
-0.005
-</td>
-<td style="text-align:center;width: auto; ">
-0.683
-</td>
-<td style="text-align:center;width: auto; ">
-2.046
-</td>
-<td style="text-align:center;width: auto; ">
-0.010
-</td>
-<td style="text-align:center;">
-0.097
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Green
-</td>
-<td style="text-align:center;width: auto; ">
-0.006
-</td>
-<td style="text-align:center;width: auto; ">
-0.605
-</td>
-<td style="text-align:center;width: auto; ">
-1.218
-</td>
-<td style="text-align:center;width: auto; ">
-0.012
-</td>
-<td style="text-align:center;">
-0.143
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Red
-</td>
-<td style="text-align:center;width: auto; ">
-0.002
-</td>
-<td style="text-align:center;width: auto; ">
-0.780
-</td>
-<td style="text-align:center;width: auto; ">
--0.018
-</td>
-<td style="text-align:center;width: auto; ">
-0.007
-</td>
-<td style="text-align:center;">
-0.149
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Nir
-</td>
-<td style="text-align:center;width: auto; ">
 0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.921
+1.634
 </td>
 <td style="text-align:center;width: auto; ">
--1.587
-</td>
-<td style="text-align:center;width: auto; ">
-0.011
-</td>
-<td style="text-align:center;">
-0.129
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir1
-</td>
-<td style="text-align:center;width: auto; ">
-0.002
-</td>
-<td style="text-align:center;width: auto; ">
-0.682
-</td>
-<td style="text-align:center;width: auto; ">
-2.471
-</td>
-<td style="text-align:center;width: auto; ">
-0.002
-</td>
-<td style="text-align:center;">
-0.054
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir2
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.646
-</td>
-<td style="text-align:center;width: auto; ">
-4.662
-</td>
-<td style="text-align:center;width: auto; ">
--0.002
-</td>
-<td style="text-align:center;">
-0.040
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_SurfaceTemp
-</td>
-<td style="text-align:center;width: auto; ">
-251.332
-</td>
-<td style="text-align:center;width: auto; ">
--0.705
-</td>
-<td style="text-align:center;width: auto; ">
-0.003
-</td>
-<td style="text-align:center;width: auto; ">
-274.170
-</td>
-<td style="text-align:center;">
-304.350
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Blue
-</td>
-<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
-LS8
-</td>
-<td style="text-align:center;width: auto; ">
-0.010
-</td>
-<td style="text-align:center;width: auto; ">
-1.237
-</td>
-<td style="text-align:center;width: auto; ">
--3.298
-</td>
-<td style="text-align:center;width: auto; ">
-0.000
-</td>
-<td style="text-align:center;">
-0.089
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Green
-</td>
-<td style="text-align:center;width: auto; ">
-0.009
-</td>
-<td style="text-align:center;width: auto; ">
-0.709
-</td>
-<td style="text-align:center;width: auto; ">
-1.363
-</td>
-<td style="text-align:center;width: auto; ">
-0.005
-</td>
-<td style="text-align:center;">
-0.130
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Red
-</td>
-<td style="text-align:center;width: auto; ">
-0.007
-</td>
-<td style="text-align:center;width: auto; ">
-0.905
-</td>
-<td style="text-align:center;width: auto; ">
-0.491
-</td>
-<td style="text-align:center;width: auto; ">
--0.002
-</td>
-<td style="text-align:center;">
-0.122
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Nir
-</td>
-<td style="text-align:center;width: auto; ">
-0.013
-</td>
-<td style="text-align:center;width: auto; ">
-0.732
-</td>
-<td style="text-align:center;width: auto; ">
--0.738
-</td>
-<td style="text-align:center;width: auto; ">
--0.003
-</td>
-<td style="text-align:center;">
-0.123
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir1
-</td>
-<td style="text-align:center;width: auto; ">
-0.003
-</td>
-<td style="text-align:center;width: auto; ">
-0.910
-</td>
-<td style="text-align:center;width: auto; ">
--1.816
-</td>
-<td style="text-align:center;width: auto; ">
-0.000
-</td>
-<td style="text-align:center;">
-0.054
-</td>
-</tr>
-<tr>
-<td style="text-align:left;width: auto; ">
-med_Swir2
-</td>
-<td style="text-align:center;width: auto; ">
-0.001
-</td>
-<td style="text-align:center;width: auto; ">
-0.950
-</td>
-<td style="text-align:center;width: auto; ">
--2.208
+-14.039
 </td>
 <td style="text-align:center;width: auto; ">
 0.001
@@ -1996,19 +1709,308 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
-430.713
+78.701
 </td>
 <td style="text-align:center;width: auto; ">
--1.903
+0.431
 </td>
 <td style="text-align:center;width: auto; ">
-0.005
+0.001
 </td>
 <td style="text-align:center;width: auto; ">
-273.910
+273.990
 </td>
 <td style="text-align:center;">
-304.570
+305.160
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Blue
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="14">
+DSWE1a
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
+LS5
+</td>
+<td style="text-align:center;width: auto; ">
+0.002
+</td>
+<td style="text-align:center;width: auto; ">
+0.868
+</td>
+<td style="text-align:center;width: auto; ">
+1.821
+</td>
+<td style="text-align:center;width: auto; ">
+0.009
+</td>
+<td style="text-align:center;">
+0.094
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Green
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.832
+</td>
+<td style="text-align:center;width: auto; ">
+1.019
+</td>
+<td style="text-align:center;width: auto; ">
+0.010
+</td>
+<td style="text-align:center;">
+0.140
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Red
+</td>
+<td style="text-align:center;width: auto; ">
+-0.002
+</td>
+<td style="text-align:center;width: auto; ">
+0.933
+</td>
+<td style="text-align:center;width: auto; ">
+0.501
+</td>
+<td style="text-align:center;width: auto; ">
+0.006
+</td>
+<td style="text-align:center;">
+0.140
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Nir
+</td>
+<td style="text-align:center;width: auto; ">
+-0.003
+</td>
+<td style="text-align:center;width: auto; ">
+0.857
+</td>
+<td style="text-align:center;width: auto; ">
+0.762
+</td>
+<td style="text-align:center;width: auto; ">
+0.009
+</td>
+<td style="text-align:center;">
+0.116
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir1
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;width: auto; ">
+0.789
+</td>
+<td style="text-align:center;width: auto; ">
+2.658
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;">
+0.054
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir2
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+0.820
+</td>
+<td style="text-align:center;width: auto; ">
+3.062
+</td>
+<td style="text-align:center;width: auto; ">
+-0.002
+</td>
+<td style="text-align:center;">
+0.042
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_SurfaceTemp
+</td>
+<td style="text-align:center;width: auto; ">
+704.680
+</td>
+<td style="text-align:center;width: auto; ">
+-3.896
+</td>
+<td style="text-align:center;width: auto; ">
+0.008
+</td>
+<td style="text-align:center;width: auto; ">
+274.110
+</td>
+<td style="text-align:center;">
+305.720
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Blue
+</td>
+<td style="text-align:center;width: auto; vertical-align: middle !important;" rowspan="7">
+LS8
+</td>
+<td style="text-align:center;width: auto; ">
+0.009
+</td>
+<td style="text-align:center;width: auto; ">
+1.301
+</td>
+<td style="text-align:center;width: auto; ">
+-3.512
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;">
+0.086
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Green
+</td>
+<td style="text-align:center;width: auto; ">
+0.007
+</td>
+<td style="text-align:center;width: auto; ">
+1.135
+</td>
+<td style="text-align:center;width: auto; ">
+-1.484
+</td>
+<td style="text-align:center;width: auto; ">
+0.004
+</td>
+<td style="text-align:center;">
+0.132
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Red
+</td>
+<td style="text-align:center;width: auto; ">
+0.006
+</td>
+<td style="text-align:center;width: auto; ">
+1.114
+</td>
+<td style="text-align:center;width: auto; ">
+-1.502
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;">
+0.137
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Nir
+</td>
+<td style="text-align:center;width: auto; ">
+0.008
+</td>
+<td style="text-align:center;width: auto; ">
+1.393
+</td>
+<td style="text-align:center;width: auto; ">
+-3.969
+</td>
+<td style="text-align:center;width: auto; ">
+-0.001
+</td>
+<td style="text-align:center;">
+0.086
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir1
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;width: auto; ">
+1.668
+</td>
+<td style="text-align:center;width: auto; ">
+-11.659
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;">
+0.047
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_Swir2
+</td>
+<td style="text-align:center;width: auto; ">
+0.000
+</td>
+<td style="text-align:center;width: auto; ">
+1.629
+</td>
+<td style="text-align:center;width: auto; ">
+-13.966
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;">
+0.039
+</td>
+</tr>
+<tr>
+<td style="text-align:left;width: auto; ">
+med_SurfaceTemp
+</td>
+<td style="text-align:center;width: auto; ">
+80.110
+</td>
+<td style="text-align:center;width: auto; ">
+0.421
+</td>
+<td style="text-align:center;width: auto; ">
+0.001
+</td>
+<td style="text-align:center;width: auto; ">
+273.990
+</td>
+<td style="text-align:center;">
+305.170
 </td>
 </tr>
 </tbody>
@@ -2079,19 +2081,19 @@ LS7
 LS8
 </td>
 <td style="text-align:center;width: auto; ">
--0.007
+-0.006
 </td>
 <td style="text-align:center;width: auto; ">
-0.651
+0.649
 </td>
 <td style="text-align:center;width: auto; ">
-3.909
+3.211
 </td>
 <td style="text-align:center;width: auto; ">
-0.010
+0.009
 </td>
 <td style="text-align:center;">
-0.095
+0.098
 </td>
 </tr>
 <tr>
@@ -2099,19 +2101,19 @@ LS8
 med_Green
 </td>
 <td style="text-align:center;width: auto; ">
--0.011
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.332
+0.812
 </td>
 <td style="text-align:center;width: auto; ">
--1.498
+1.745
 </td>
 <td style="text-align:center;width: auto; ">
-0.011
+0.008
 </td>
 <td style="text-align:center;">
-0.123
+0.135
 </td>
 </tr>
 <tr>
@@ -2119,19 +2121,19 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
--0.007
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.111
+0.828
 </td>
 <td style="text-align:center;width: auto; ">
--0.475
+1.920
 </td>
 <td style="text-align:center;width: auto; ">
-0.005
+0.004
 </td>
 <td style="text-align:center;">
-0.123
+0.134
 </td>
 </tr>
 <tr>
@@ -2139,19 +2141,19 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
--0.018
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.375
+0.601
 </td>
 <td style="text-align:center;width: auto; ">
--0.966
+3.351
 </td>
 <td style="text-align:center;width: auto; ">
-0.008
+0.006
 </td>
 <td style="text-align:center;">
-0.093
+0.098
 </td>
 </tr>
 <tr>
@@ -2159,19 +2161,19 @@ med_Nir
 med_Swir1
 </td>
 <td style="text-align:center;width: auto; ">
--0.003
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-1.057
+0.484
 </td>
 <td style="text-align:center;width: auto; ">
-0.740
+7.140
 </td>
 <td style="text-align:center;width: auto; ">
-0.002
+0.001
 </td>
 <td style="text-align:center;">
-0.046
+0.054
 </td>
 </tr>
 <tr>
@@ -2179,19 +2181,19 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
--0.001
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-0.987
+0.493
 </td>
 <td style="text-align:center;width: auto; ">
-2.804
+9.488
 </td>
 <td style="text-align:center;width: auto; ">
 0.000
 </td>
 <td style="text-align:center;">
-0.035
+0.043
 </td>
 </tr>
 <tr>
@@ -2199,19 +2201,19 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
--511.883
+-75.212
 </td>
 <td style="text-align:center;width: auto; ">
-4.481
+1.544
 </td>
 <td style="text-align:center;width: auto; ">
--0.006
+-0.001
 </td>
 <td style="text-align:center;width: auto; ">
-273.720
+273.850
 </td>
 <td style="text-align:center;">
-301.330
+305.160
 </td>
 </tr>
 <tr>
@@ -2222,19 +2224,19 @@ med_Blue
 DSWE1a
 </td>
 <td style="text-align:center;width: auto; ">
--0.007
+-0.006
 </td>
 <td style="text-align:center;width: auto; ">
-0.667
+0.649
 </td>
 <td style="text-align:center;width: auto; ">
-3.629
+3.211
 </td>
 <td style="text-align:center;width: auto; ">
-0.010
+0.009
 </td>
 <td style="text-align:center;">
-0.095
+0.098
 </td>
 </tr>
 <tr>
@@ -2242,19 +2244,19 @@ DSWE1a
 med_Green
 </td>
 <td style="text-align:center;width: auto; ">
--0.011
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.383
+0.816
 </td>
 <td style="text-align:center;width: auto; ">
--1.989
+1.724
 </td>
 <td style="text-align:center;width: auto; ">
-0.011
+0.008
 </td>
 <td style="text-align:center;">
-0.123
+0.135
 </td>
 </tr>
 <tr>
@@ -2262,19 +2264,19 @@ med_Green
 med_Red
 </td>
 <td style="text-align:center;width: auto; ">
--0.007
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.101
+0.832
 </td>
 <td style="text-align:center;width: auto; ">
--0.498
+1.895
 </td>
 <td style="text-align:center;width: auto; ">
-0.005
+0.004
 </td>
 <td style="text-align:center;">
-0.123
+0.134
 </td>
 </tr>
 <tr>
@@ -2282,19 +2284,19 @@ med_Red
 med_Nir
 </td>
 <td style="text-align:center;width: auto; ">
--0.017
+-0.005
 </td>
 <td style="text-align:center;width: auto; ">
-1.272
+0.611
 </td>
 <td style="text-align:center;width: auto; ">
-2.616
+3.075
 </td>
 <td style="text-align:center;width: auto; ">
-0.008
+0.006
 </td>
 <td style="text-align:center;">
-0.095
+0.100
 </td>
 </tr>
 <tr>
@@ -2302,19 +2304,19 @@ med_Nir
 med_Swir1
 </td>
 <td style="text-align:center;width: auto; ">
--0.003
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-1.049
+0.475
 </td>
 <td style="text-align:center;width: auto; ">
-3.592
+7.304
 </td>
 <td style="text-align:center;width: auto; ">
-0.002
+0.001
 </td>
 <td style="text-align:center;">
-0.047
+0.054
 </td>
 </tr>
 <tr>
@@ -2322,19 +2324,19 @@ med_Swir1
 med_Swir2
 </td>
 <td style="text-align:center;width: auto; ">
--0.001
+0.000
 </td>
 <td style="text-align:center;width: auto; ">
-1.003
+0.494
 </td>
 <td style="text-align:center;width: auto; ">
-4.277
+9.518
 </td>
 <td style="text-align:center;width: auto; ">
 0.000
 </td>
 <td style="text-align:center;">
-0.035
+0.043
 </td>
 </tr>
 <tr>
@@ -2342,19 +2344,19 @@ med_Swir2
 med_SurfaceTemp
 </td>
 <td style="text-align:center;width: auto; ">
--567.756
+-76.549
 </td>
 <td style="text-align:center;width: auto; ">
-4.872
+1.554
 </td>
 <td style="text-align:center;width: auto; ">
--0.007
+-0.001
 </td>
 <td style="text-align:center;width: auto; ">
-273.720
+273.850
 </td>
 <td style="text-align:center;">
-301.380
+305.180
 </td>
 </tr>
 </tbody>
@@ -2437,7 +2439,7 @@ calculated and provide the coefficient tables and diagnostic figures for each
 method. Here, we walk through what applying those coefficients actually looks
 like for a single, densely-sampled lakeSR record, across all seven bands and
 four Landsat missions used in this pipeline (Landsat 5, 7, 8, and 9). We
-use <code>lakeSR_id</code> <code>1102_668</code> (“Nee Noshe Reservoir”, CO) for this example: it has
+use Neenoshe Reservoir (CO) for this example: it has
 a long, well-populated record across missions (hundreds of observations per
 mission over multiple decades) and, unlike many small or narrow waterbodies in
 lakeSR, it passes the shoreline flags used to fit the handoff coefficients, so
@@ -2445,26 +2447,28 @@ we can filter it exactly as described in Section
 <a href="define-handoff.html#additional-filtering-applied">8.1</a> without losing the whole record.</p>
 <p>First, we grab this site’s location and shoreline flag information from the
 lakeSR POI file:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="define-handoff.html#cb6-1" tabindex="-1"></a>dense_id <span class="ot">&lt;-</span> <span class="st">&quot;1102_668&quot;</span></span>
-<span id="cb6-2"><a href="define-handoff.html#cb6-2" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="define-handoff.html#cb6-3" tabindex="-1"></a>site_info <span class="ot">&lt;-</span> a_poi_with_flags <span class="sc">%&gt;%</span></span>
-<span id="cb6-4"><a href="define-handoff.html#cb6-4" tabindex="-1"></a>  <span class="fu">filter</span>(lakeSR_id <span class="sc">==</span> dense_id)</span>
-<span id="cb6-5"><a href="define-handoff.html#cb6-5" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="define-handoff.html#cb6-6" tabindex="-1"></a>site_info <span class="sc">%&gt;%</span></span>
-<span id="cb6-7"><a href="define-handoff.html#cb6-7" tabindex="-1"></a>  <span class="fu">select</span>(lakeSR_id, gnis_name, areasqkm, poi_Latitude, poi_Longitude,</span>
-<span id="cb6-8"><a href="define-handoff.html#cb6-8" tabindex="-1"></a>         flag_optical_shoreline, flag_thermal_TM_shoreline,</span>
-<span id="cb6-9"><a href="define-handoff.html#cb6-9" tabindex="-1"></a>         flag_thermal_ETM_shoreline, flag_thermal_TIRS_shoreline) <span class="sc">%&gt;%</span></span>
-<span id="cb6-10"><a href="define-handoff.html#cb6-10" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
-<span id="cb6-11"><a href="define-handoff.html#cb6-11" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
-<span id="cb6-12"><a href="define-handoff.html#cb6-12" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">3</span>,</span>
-<span id="cb6-13"><a href="define-handoff.html#cb6-13" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;lakeSR_id&quot;</span>, <span class="st">&quot;GNIS Name&quot;</span>, <span class="st">&quot;Area (sq. km)&quot;</span>, <span class="st">&quot;Latitude&quot;</span>,</span>
-<span id="cb6-14"><a href="define-handoff.html#cb6-14" tabindex="-1"></a>                  <span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Optical Shoreline Flag&quot;</span>,</span>
-<span id="cb6-15"><a href="define-handoff.html#cb6-15" tabindex="-1"></a>                  <span class="st">&quot;TM Thermal Shoreline Flag&quot;</span>, <span class="st">&quot;ETM+ Thermal Shoreline Flag&quot;</span>,</span>
-<span id="cb6-16"><a href="define-handoff.html#cb6-16" tabindex="-1"></a>                  <span class="st">&quot;TIRS Thermal Shoreline Flag&quot;</span>),</span>
-<span id="cb6-17"><a href="define-handoff.html#cb6-17" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Location and shoreline flag information for the example lakeSR_id, pulled from the lakeSR point-of-interest file.&quot;</span></span>
-<span id="cb6-18"><a href="define-handoff.html#cb6-18" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb6-19"><a href="define-handoff.html#cb6-19" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">&quot;striped&quot;</span>, <span class="st">&quot;hover&quot;</span>, <span class="st">&quot;condensed&quot;</span>, <span class="st">&quot;responsive&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb6-20"><a href="define-handoff.html#cb6-20" tabindex="-1"></a>  <span class="fu">scroll_box</span>(<span class="at">width =</span> <span class="st">&quot;100%&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="define-handoff.html#cb7-1" tabindex="-1"></a>site_info <span class="ot">&lt;-</span> a_poi_with_flags <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="define-handoff.html#cb7-2" tabindex="-1"></a>  <span class="fu">filter</span>(gnis_name <span class="sc">==</span> <span class="st">&quot;Neenoshe Reservoir&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="define-handoff.html#cb7-3" tabindex="-1"></a>  <span class="fu">slice_max</span>(areasqkm, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb7-4"><a href="define-handoff.html#cb7-4" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="define-handoff.html#cb7-5" tabindex="-1"></a>dense_id <span class="ot">&lt;-</span> site_info<span class="sc">$</span>lakeSR_id</span>
+<span id="cb7-6"><a href="define-handoff.html#cb7-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">&quot;Expected exactly one lakeSR_id for the dense-record example&quot;</span> <span class="ot">=</span> <span class="fu">length</span>(dense_id) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb7-7"><a href="define-handoff.html#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="define-handoff.html#cb7-8" tabindex="-1"></a>site_info <span class="sc">%&gt;%</span></span>
+<span id="cb7-9"><a href="define-handoff.html#cb7-9" tabindex="-1"></a>  <span class="fu">select</span>(lakeSR_id, gnis_name, areasqkm, poi_Latitude, poi_Longitude,</span>
+<span id="cb7-10"><a href="define-handoff.html#cb7-10" tabindex="-1"></a>         flag_optical_shoreline, flag_thermal_TM_shoreline,</span>
+<span id="cb7-11"><a href="define-handoff.html#cb7-11" tabindex="-1"></a>         flag_thermal_ETM_shoreline, flag_thermal_TIRS_shoreline) <span class="sc">%&gt;%</span></span>
+<span id="cb7-12"><a href="define-handoff.html#cb7-12" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb7-13"><a href="define-handoff.html#cb7-13" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb7-14"><a href="define-handoff.html#cb7-14" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">3</span>,</span>
+<span id="cb7-15"><a href="define-handoff.html#cb7-15" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;lakeSR_id&quot;</span>, <span class="st">&quot;GNIS Name&quot;</span>, <span class="st">&quot;Area (sq. km)&quot;</span>, <span class="st">&quot;Latitude&quot;</span>,</span>
+<span id="cb7-16"><a href="define-handoff.html#cb7-16" tabindex="-1"></a>                  <span class="st">&quot;Longitude&quot;</span>, <span class="st">&quot;Optical Shoreline Flag&quot;</span>,</span>
+<span id="cb7-17"><a href="define-handoff.html#cb7-17" tabindex="-1"></a>                  <span class="st">&quot;TM Thermal Shoreline Flag&quot;</span>, <span class="st">&quot;ETM+ Thermal Shoreline Flag&quot;</span>,</span>
+<span id="cb7-18"><a href="define-handoff.html#cb7-18" tabindex="-1"></a>                  <span class="st">&quot;TIRS Thermal Shoreline Flag&quot;</span>),</span>
+<span id="cb7-19"><a href="define-handoff.html#cb7-19" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Location and shoreline flag information for the example lakeSR_id, pulled from the lakeSR point-of-interest file.&quot;</span></span>
+<span id="cb7-20"><a href="define-handoff.html#cb7-20" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-21"><a href="define-handoff.html#cb7-21" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">&quot;striped&quot;</span>, <span class="st">&quot;hover&quot;</span>, <span class="st">&quot;condensed&quot;</span>, <span class="st">&quot;responsive&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-22"><a href="define-handoff.html#cb7-22" tabindex="-1"></a>  <span class="fu">scroll_box</span>(<span class="at">width =</span> <span class="st">&quot;100%&quot;</span>)</span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 <table class="table table-striped table-hover table-condensed table-responsive" style="margin-left: auto; margin-right: auto;">
 <caption>
@@ -2504,13 +2508,13 @@ TIRS Thermal Shoreline Flag
 <tbody>
 <tr>
 <td style="text-align:left;">
-1102_668
+1102_955
 </td>
 <td style="text-align:left;">
-Nee Noshe Reservoir
+Neenoshe Reservoir
 </td>
 <td style="text-align:right;">
-12.822
+12.817
 </td>
 <td style="text-align:right;">
 38.339
@@ -2536,25 +2540,25 @@ Nee Noshe Reservoir
 </div>
 <p>Next, we locate the DSWE1 feather files for Landsat 5, 7, 8, and 9 and pull
 the raw band data, QA columns, and scene id for this one site:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="define-handoff.html#cb7-1" tabindex="-1"></a>band_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;med_Blue&quot;</span>, <span class="st">&quot;med_Green&quot;</span>, <span class="st">&quot;med_Red&quot;</span>, <span class="st">&quot;med_Nir&quot;</span>,</span>
-<span id="cb7-2"><a href="define-handoff.html#cb7-2" tabindex="-1"></a>               <span class="st">&quot;med_Swir1&quot;</span>, <span class="st">&quot;med_Swir2&quot;</span>, <span class="st">&quot;med_SurfaceTemp&quot;</span>)</span>
-<span id="cb7-3"><a href="define-handoff.html#cb7-3" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="define-handoff.html#cb7-4" tabindex="-1"></a>dense_files <span class="ot">&lt;-</span> d_lakeSR_feather_files <span class="sc">%&gt;%</span></span>
-<span id="cb7-5"><a href="define-handoff.html#cb7-5" tabindex="-1"></a>  <span class="fu">as.character</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb7-6"><a href="define-handoff.html#cb7-6" tabindex="-1"></a>  .[<span class="fu">grepl</span>(<span class="st">&quot;Landsat5|Landsat7|Landsat8|Landsat9&quot;</span>, .)] <span class="sc">%&gt;%</span></span>
-<span id="cb7-7"><a href="define-handoff.html#cb7-7" tabindex="-1"></a>  .[<span class="fu">grepl</span>(<span class="st">&quot;_DSWE1_&quot;</span>, .)]</span>
-<span id="cb7-8"><a href="define-handoff.html#cb7-8" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="define-handoff.html#cb7-9" tabindex="-1"></a>dense_raw <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(dense_files, <span class="cf">function</span>(fp) {</span>
-<span id="cb7-10"><a href="define-handoff.html#cb7-10" tabindex="-1"></a>  <span class="fu">read_feather</span>(<span class="fu">repo_path</span>(fp), <span class="at">as_data_frame =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-11"><a href="define-handoff.html#cb7-11" tabindex="-1"></a>    <span class="fu">filter</span>(lakeSR_id <span class="sc">==</span> dense_id) <span class="sc">%&gt;%</span></span>
-<span id="cb7-12"><a href="define-handoff.html#cb7-12" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_id, prop_clouds, flag_temp_min,</span>
-<span id="cb7-13"><a href="define-handoff.html#cb7-13" tabindex="-1"></a>           flag_temp_max, <span class="fu">all_of</span>(band_cols)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-14"><a href="define-handoff.html#cb7-14" tabindex="-1"></a>    <span class="fu">collect</span>()</span>
-<span id="cb7-15"><a href="define-handoff.html#cb7-15" tabindex="-1"></a>  }) <span class="sc">%&gt;%</span></span>
-<span id="cb7-16"><a href="define-handoff.html#cb7-16" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sat_short =</span> <span class="fu">paste0</span>(<span class="st">&quot;LS&quot;</span>, <span class="fu">as.numeric</span>(<span class="fu">str_sub</span>(mission, <span class="dv">3</span>, <span class="dv">4</span>))),</span>
-<span id="cb7-17"><a href="define-handoff.html#cb7-17" tabindex="-1"></a>         <span class="co"># LS9 has no direct-to-LS7 coefficients; assume it shares LS8&#39;s</span></span>
-<span id="cb7-18"><a href="define-handoff.html#cb7-18" tabindex="-1"></a>         <span class="co"># coefficients for the lookup below, same as elsewhere in this document</span></span>
-<span id="cb7-19"><a href="define-handoff.html#cb7-19" tabindex="-1"></a>         <span class="at">sat_corr_key =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS9&quot;</span>, <span class="st">&quot;LS8&quot;</span>, sat_short))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="define-handoff.html#cb8-1" tabindex="-1"></a>band_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;med_Blue&quot;</span>, <span class="st">&quot;med_Green&quot;</span>, <span class="st">&quot;med_Red&quot;</span>, <span class="st">&quot;med_Nir&quot;</span>,</span>
+<span id="cb8-2"><a href="define-handoff.html#cb8-2" tabindex="-1"></a>               <span class="st">&quot;med_Swir1&quot;</span>, <span class="st">&quot;med_Swir2&quot;</span>, <span class="st">&quot;med_SurfaceTemp&quot;</span>)</span>
+<span id="cb8-3"><a href="define-handoff.html#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="define-handoff.html#cb8-4" tabindex="-1"></a>dense_files <span class="ot">&lt;-</span> d_lakeSR_files <span class="sc">%&gt;%</span></span>
+<span id="cb8-5"><a href="define-handoff.html#cb8-5" tabindex="-1"></a>  <span class="fu">as.character</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb8-6"><a href="define-handoff.html#cb8-6" tabindex="-1"></a>  .[<span class="fu">grepl</span>(<span class="st">&quot;Landsat5|Landsat7|Landsat8|Landsat9&quot;</span>, .)] <span class="sc">%&gt;%</span></span>
+<span id="cb8-7"><a href="define-handoff.html#cb8-7" tabindex="-1"></a>  .[<span class="fu">grepl</span>(<span class="st">&quot;_DSWE1_&quot;</span>, .)]</span>
+<span id="cb8-8"><a href="define-handoff.html#cb8-8" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="define-handoff.html#cb8-9" tabindex="-1"></a>dense_raw <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(dense_files, <span class="cf">function</span>(fp) {</span>
+<span id="cb8-10"><a href="define-handoff.html#cb8-10" tabindex="-1"></a>  <span class="fu">read_ipc_file</span>(<span class="fu">repo_path</span>(fp), <span class="at">as_data_frame =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-11"><a href="define-handoff.html#cb8-11" tabindex="-1"></a>    <span class="fu">filter</span>(lakeSR_id <span class="sc">==</span> dense_id) <span class="sc">%&gt;%</span></span>
+<span id="cb8-12"><a href="define-handoff.html#cb8-12" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_id, prop_clouds, flag_temp_min,</span>
+<span id="cb8-13"><a href="define-handoff.html#cb8-13" tabindex="-1"></a>           flag_temp_max, <span class="fu">all_of</span>(band_cols)) <span class="sc">%&gt;%</span></span>
+<span id="cb8-14"><a href="define-handoff.html#cb8-14" tabindex="-1"></a>    <span class="fu">collect</span>()</span>
+<span id="cb8-15"><a href="define-handoff.html#cb8-15" tabindex="-1"></a>  }) <span class="sc">%&gt;%</span></span>
+<span id="cb8-16"><a href="define-handoff.html#cb8-16" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sat_short =</span> <span class="fu">paste0</span>(<span class="st">&quot;LS&quot;</span>, <span class="fu">as.numeric</span>(<span class="fu">str_sub</span>(mission, <span class="dv">3</span>, <span class="dv">4</span>))),</span>
+<span id="cb8-17"><a href="define-handoff.html#cb8-17" tabindex="-1"></a>         <span class="co"># LS9 has no direct-to-LS7 coefficients; assume it shares LS8&#39;s</span></span>
+<span id="cb8-18"><a href="define-handoff.html#cb8-18" tabindex="-1"></a>         <span class="co"># coefficients for the lookup below, same as elsewhere in this document</span></span>
+<span id="cb8-19"><a href="define-handoff.html#cb8-19" tabindex="-1"></a>         <span class="at">sat_corr_key =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS9&quot;</span>, <span class="st">&quot;LS8&quot;</span>, sat_short))</span></code></pre></div>
 <p>Before applying the handoffs, we apply the same filtering used to calculate
 the coefficients themselves (see <code>calculate_roy_handoff()</code>,
 <code>calculate_gardner_handoff()</code>, and their upstream helpers <code>get_matches()</code> and
@@ -2563,49 +2567,51 @@ scenes with more than 50% cloud cover, any detected cloud in the buffered
 area, or a flagged minimum/maximum temperature are dropped, and optical or
 thermal band values are dropped entirely if this site is flagged for possible
 shoreline contamination in the relevant band group.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="define-handoff.html#cb8-1" tabindex="-1"></a>metadata_LS457 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
-<span id="cb8-2"><a href="define-handoff.html#cb8-2" tabindex="-1"></a>  <span class="fu">repo_path</span>(<span class="fu">paste0</span>(<span class="st">&quot;d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_&quot;</span>,</span>
-<span id="cb8-3"><a href="define-handoff.html#cb8-3" tabindex="-1"></a>                    d_qa_version_identifier, <span class="st">&quot;.csv&quot;</span>)),</span>
-<span id="cb8-4"><a href="define-handoff.html#cb8-4" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-5"><a href="define-handoff.html#cb8-5" tabindex="-1"></a>  <span class="fu">select</span>(sat_id, CLOUD_COVER)</span>
-<span id="cb8-6"><a href="define-handoff.html#cb8-6" tabindex="-1"></a>metadata_LS89 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
-<span id="cb8-7"><a href="define-handoff.html#cb8-7" tabindex="-1"></a>  <span class="fu">repo_path</span>(<span class="fu">paste0</span>(<span class="st">&quot;d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_&quot;</span>,</span>
-<span id="cb8-8"><a href="define-handoff.html#cb8-8" tabindex="-1"></a>                    d_qa_version_identifier, <span class="st">&quot;.csv&quot;</span>)),</span>
-<span id="cb8-9"><a href="define-handoff.html#cb8-9" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-10"><a href="define-handoff.html#cb8-10" tabindex="-1"></a>  <span class="fu">select</span>(sat_id, CLOUD_COVER)</span>
-<span id="cb8-11"><a href="define-handoff.html#cb8-11" tabindex="-1"></a>metadata_all <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(metadata_LS457, metadata_LS89)</span>
-<span id="cb8-12"><a href="define-handoff.html#cb8-12" tabindex="-1"></a></span>
-<span id="cb8-13"><a href="define-handoff.html#cb8-13" tabindex="-1"></a><span class="co"># site-level shoreline flags, mapped per mission for the thermal band</span></span>
-<span id="cb8-14"><a href="define-handoff.html#cb8-14" tabindex="-1"></a>keep_optical <span class="ot">&lt;-</span> site_info<span class="sc">$</span>flag_optical_shoreline <span class="sc">==</span> <span class="dv">0</span></span>
-<span id="cb8-15"><a href="define-handoff.html#cb8-15" tabindex="-1"></a>thermal_flags <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">LT05 =</span> site_info<span class="sc">$</span>flag_thermal_TM_shoreline,</span>
-<span id="cb8-16"><a href="define-handoff.html#cb8-16" tabindex="-1"></a>                   <span class="at">LE07 =</span> site_info<span class="sc">$</span>flag_thermal_ETM_shoreline,</span>
-<span id="cb8-17"><a href="define-handoff.html#cb8-17" tabindex="-1"></a>                   <span class="at">LC08 =</span> site_info<span class="sc">$</span>flag_thermal_TIRS_shoreline,</span>
-<span id="cb8-18"><a href="define-handoff.html#cb8-18" tabindex="-1"></a>                   <span class="at">LC09 =</span> site_info<span class="sc">$</span>flag_thermal_TIRS_shoreline)</span>
-<span id="cb8-19"><a href="define-handoff.html#cb8-19" tabindex="-1"></a></span>
-<span id="cb8-20"><a href="define-handoff.html#cb8-20" tabindex="-1"></a><span class="co"># scene- and row-level QA filters</span></span>
-<span id="cb8-21"><a href="define-handoff.html#cb8-21" tabindex="-1"></a>dense_qa <span class="ot">&lt;-</span> dense_raw <span class="sc">%&gt;%</span></span>
-<span id="cb8-22"><a href="define-handoff.html#cb8-22" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata_all, <span class="at">by =</span> <span class="st">&quot;sat_id&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-23"><a href="define-handoff.html#cb8-23" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">thermal_flag_shoreline =</span> thermal_flags[mission]) <span class="sc">%&gt;%</span></span>
-<span id="cb8-24"><a href="define-handoff.html#cb8-24" tabindex="-1"></a>  <span class="fu">filter</span>(prop_clouds <span class="sc">==</span> <span class="dv">0</span>,</span>
-<span id="cb8-25"><a href="define-handoff.html#cb8-25" tabindex="-1"></a>         flag_temp_min <span class="sc">==</span> <span class="dv">0</span>,</span>
-<span id="cb8-26"><a href="define-handoff.html#cb8-26" tabindex="-1"></a>         flag_temp_max <span class="sc">==</span> <span class="dv">0</span>,</span>
-<span id="cb8-27"><a href="define-handoff.html#cb8-27" tabindex="-1"></a>         CLOUD_COVER <span class="sc">&lt;=</span> <span class="dv">50</span>)</span>
-<span id="cb8-28"><a href="define-handoff.html#cb8-28" tabindex="-1"></a></span>
-<span id="cb8-29"><a href="define-handoff.html#cb8-29" tabindex="-1"></a>qa_summary <span class="ot">&lt;-</span> dense_raw <span class="sc">%&gt;%</span></span>
-<span id="cb8-30"><a href="define-handoff.html#cb8-30" tabindex="-1"></a>  <span class="fu">count</span>(sat_short, <span class="at">name =</span> <span class="st">&quot;n_raw&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-31"><a href="define-handoff.html#cb8-31" tabindex="-1"></a>  <span class="fu">left_join</span>(dense_qa <span class="sc">%&gt;%</span> <span class="fu">count</span>(sat_short, <span class="at">name =</span> <span class="st">&quot;n_after_qa_filters&quot;</span>), <span class="at">by =</span> <span class="st">&quot;sat_short&quot;</span>)</span>
-<span id="cb8-32"><a href="define-handoff.html#cb8-32" tabindex="-1"></a></span>
-<span id="cb8-33"><a href="define-handoff.html#cb8-33" tabindex="-1"></a>qa_summary <span class="sc">%&gt;%</span></span>
-<span id="cb8-34"><a href="define-handoff.html#cb8-34" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
-<span id="cb8-35"><a href="define-handoff.html#cb8-35" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
-<span id="cb8-36"><a href="define-handoff.html#cb8-36" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Row counts per mission for lakeSR_id 1102_668 before and after the scene- and row-level QA filters.&quot;</span></span>
-<span id="cb8-37"><a href="define-handoff.html#cb8-37" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb8-38"><a href="define-handoff.html#cb8-38" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">&quot;striped&quot;</span>, <span class="st">&quot;hover&quot;</span>, <span class="st">&quot;condensed&quot;</span>, <span class="st">&quot;responsive&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb8-39"><a href="define-handoff.html#cb8-39" tabindex="-1"></a>  <span class="fu">scroll_box</span>(<span class="at">width =</span> <span class="st">&quot;100%&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="define-handoff.html#cb9-1" tabindex="-1"></a>metadata_LS457 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb9-2"><a href="define-handoff.html#cb9-2" tabindex="-1"></a>  <span class="fu">repo_path</span>(<span class="fu">paste0</span>(<span class="st">&quot;d_qa_filter_sort/sort/&quot;</span>, d_qa_version_identifier,</span>
+<span id="cb9-3"><a href="define-handoff.html#cb9-3" tabindex="-1"></a>                   <span class="st">&quot;/lakeSR_metadata_LS457_export_&quot;</span>,</span>
+<span id="cb9-4"><a href="define-handoff.html#cb9-4" tabindex="-1"></a>                   d_qa_version_identifier, <span class="st">&quot;.csv&quot;</span>)),</span>
+<span id="cb9-5"><a href="define-handoff.html#cb9-5" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-6"><a href="define-handoff.html#cb9-6" tabindex="-1"></a>  <span class="fu">select</span>(sat_id, CLOUD_COVER)</span>
+<span id="cb9-7"><a href="define-handoff.html#cb9-7" tabindex="-1"></a>metadata_LS89 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb9-8"><a href="define-handoff.html#cb9-8" tabindex="-1"></a>  <span class="fu">repo_path</span>(<span class="fu">paste0</span>(<span class="st">&quot;d_qa_filter_sort/sort/&quot;</span>, d_qa_version_identifier,</span>
+<span id="cb9-9"><a href="define-handoff.html#cb9-9" tabindex="-1"></a>                   <span class="st">&quot;/lakeSR_metadata_LS89_export_&quot;</span>,</span>
+<span id="cb9-10"><a href="define-handoff.html#cb9-10" tabindex="-1"></a>                   d_qa_version_identifier, <span class="st">&quot;.csv&quot;</span>)),</span>
+<span id="cb9-11"><a href="define-handoff.html#cb9-11" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-12"><a href="define-handoff.html#cb9-12" tabindex="-1"></a>  <span class="fu">select</span>(sat_id, CLOUD_COVER)</span>
+<span id="cb9-13"><a href="define-handoff.html#cb9-13" tabindex="-1"></a>metadata_all <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(metadata_LS457, metadata_LS89)</span>
+<span id="cb9-14"><a href="define-handoff.html#cb9-14" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="define-handoff.html#cb9-15" tabindex="-1"></a><span class="co"># site-level shoreline flags, mapped per mission for the thermal band</span></span>
+<span id="cb9-16"><a href="define-handoff.html#cb9-16" tabindex="-1"></a>keep_optical <span class="ot">&lt;-</span> site_info<span class="sc">$</span>flag_optical_shoreline <span class="sc">==</span> <span class="dv">0</span></span>
+<span id="cb9-17"><a href="define-handoff.html#cb9-17" tabindex="-1"></a>thermal_flags <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">LT05 =</span> site_info<span class="sc">$</span>flag_thermal_TM_shoreline,</span>
+<span id="cb9-18"><a href="define-handoff.html#cb9-18" tabindex="-1"></a>                   <span class="at">LE07 =</span> site_info<span class="sc">$</span>flag_thermal_ETM_shoreline,</span>
+<span id="cb9-19"><a href="define-handoff.html#cb9-19" tabindex="-1"></a>                   <span class="at">LC08 =</span> site_info<span class="sc">$</span>flag_thermal_TIRS_shoreline,</span>
+<span id="cb9-20"><a href="define-handoff.html#cb9-20" tabindex="-1"></a>                   <span class="at">LC09 =</span> site_info<span class="sc">$</span>flag_thermal_TIRS_shoreline)</span>
+<span id="cb9-21"><a href="define-handoff.html#cb9-21" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="define-handoff.html#cb9-22" tabindex="-1"></a><span class="co"># scene- and row-level QA filters</span></span>
+<span id="cb9-23"><a href="define-handoff.html#cb9-23" tabindex="-1"></a>dense_qa <span class="ot">&lt;-</span> dense_raw <span class="sc">%&gt;%</span></span>
+<span id="cb9-24"><a href="define-handoff.html#cb9-24" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata_all, <span class="at">by =</span> <span class="st">&quot;sat_id&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-25"><a href="define-handoff.html#cb9-25" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">thermal_flag_shoreline =</span> thermal_flags[mission]) <span class="sc">%&gt;%</span></span>
+<span id="cb9-26"><a href="define-handoff.html#cb9-26" tabindex="-1"></a>  <span class="fu">filter</span>(prop_clouds <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb9-27"><a href="define-handoff.html#cb9-27" tabindex="-1"></a>         flag_temp_min <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb9-28"><a href="define-handoff.html#cb9-28" tabindex="-1"></a>         flag_temp_max <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb9-29"><a href="define-handoff.html#cb9-29" tabindex="-1"></a>         CLOUD_COVER <span class="sc">&lt;=</span> <span class="dv">50</span>)</span>
+<span id="cb9-30"><a href="define-handoff.html#cb9-30" tabindex="-1"></a></span>
+<span id="cb9-31"><a href="define-handoff.html#cb9-31" tabindex="-1"></a>qa_summary <span class="ot">&lt;-</span> dense_raw <span class="sc">%&gt;%</span></span>
+<span id="cb9-32"><a href="define-handoff.html#cb9-32" tabindex="-1"></a>  <span class="fu">count</span>(sat_short, <span class="at">name =</span> <span class="st">&quot;n_raw&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-33"><a href="define-handoff.html#cb9-33" tabindex="-1"></a>  <span class="fu">left_join</span>(dense_qa <span class="sc">%&gt;%</span> <span class="fu">count</span>(sat_short, <span class="at">name =</span> <span class="st">&quot;n_after_qa_filters&quot;</span>), <span class="at">by =</span> <span class="st">&quot;sat_short&quot;</span>)</span>
+<span id="cb9-34"><a href="define-handoff.html#cb9-34" tabindex="-1"></a></span>
+<span id="cb9-35"><a href="define-handoff.html#cb9-35" tabindex="-1"></a>qa_summary <span class="sc">%&gt;%</span></span>
+<span id="cb9-36"><a href="define-handoff.html#cb9-36" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb9-37"><a href="define-handoff.html#cb9-37" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb9-38"><a href="define-handoff.html#cb9-38" tabindex="-1"></a>    <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">&quot;Row counts per mission for lakeSR_id &quot;</span>, dense_id, <span class="st">&quot; before and after the scene- and row-level QA filters.&quot;</span>)</span>
+<span id="cb9-39"><a href="define-handoff.html#cb9-39" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb9-40"><a href="define-handoff.html#cb9-40" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">&quot;striped&quot;</span>, <span class="st">&quot;hover&quot;</span>, <span class="st">&quot;condensed&quot;</span>, <span class="st">&quot;responsive&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb9-41"><a href="define-handoff.html#cb9-41" tabindex="-1"></a>  <span class="fu">scroll_box</span>(<span class="at">width =</span> <span class="st">&quot;100%&quot;</span>)</span></code></pre></div>
 <div style="border: 1px solid #ddd; padding: 5px; overflow-x: scroll; width:100%; ">
 <table class="table table-striped table-hover table-condensed table-responsive" style="margin-left: auto; margin-right: auto;">
 <caption>
-<span id="tab:dense-example-filter">Table 8.8: </span>Row counts per mission for lakeSR_id 1102_668 before and after the scene- and row-level QA filters.
+<span id="tab:dense-example-filter">Table 8.8: </span>Row counts per mission for lakeSR_id 1102_955 before and after the scene- and row-level QA filters.
 </caption>
 <thead>
 <tr>
@@ -2626,7 +2632,7 @@ n_after_qa_filters
 LS5
 </td>
 <td style="text-align:right;">
-784
+783
 </td>
 <td style="text-align:right;">
 669
@@ -2637,10 +2643,10 @@ LS5
 LS7
 </td>
 <td style="text-align:right;">
-601
+598
 </td>
 <td style="text-align:right;">
-518
+520
 </td>
 </tr>
 <tr>
@@ -2648,10 +2654,10 @@ LS7
 LS8
 </td>
 <td style="text-align:right;">
-334
+150
 </td>
 <td style="text-align:right;">
-284
+134
 </td>
 </tr>
 <tr>
@@ -2659,62 +2665,62 @@ LS8
 LS9
 </td>
 <td style="text-align:right;">
-91
+66
 </td>
 <td style="text-align:right;">
-71
+61
 </td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="define-handoff.html#cb9-1" tabindex="-1"></a><span class="co"># pivot long and apply the band-level shoreline flags</span></span>
-<span id="cb9-2"><a href="define-handoff.html#cb9-2" tabindex="-1"></a>dense_long <span class="ot">&lt;-</span> dense_qa <span class="sc">%&gt;%</span></span>
-<span id="cb9-3"><a href="define-handoff.html#cb9-3" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">all_of</span>(band_cols), <span class="at">names_to =</span> <span class="st">&quot;band&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb9-4"><a href="define-handoff.html#cb9-4" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb9-5"><a href="define-handoff.html#cb9-5" tabindex="-1"></a>    (band <span class="sc">!=</span> <span class="st">&quot;med_SurfaceTemp&quot;</span> <span class="sc">&amp;</span> keep_optical) <span class="sc">|</span></span>
-<span id="cb9-6"><a href="define-handoff.html#cb9-6" tabindex="-1"></a>      (band <span class="sc">==</span> <span class="st">&quot;med_SurfaceTemp&quot;</span> <span class="sc">&amp;</span> thermal_flag_shoreline <span class="sc">==</span> <span class="dv">0</span>)</span>
-<span id="cb9-7"><a href="define-handoff.html#cb9-7" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb9-8"><a href="define-handoff.html#cb9-8" tabindex="-1"></a>  <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, sat_corr_key, band, value)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="define-handoff.html#cb10-1" tabindex="-1"></a><span class="co"># pivot long and apply the band-level shoreline flags</span></span>
+<span id="cb10-2"><a href="define-handoff.html#cb10-2" tabindex="-1"></a>dense_long <span class="ot">&lt;-</span> dense_qa <span class="sc">%&gt;%</span></span>
+<span id="cb10-3"><a href="define-handoff.html#cb10-3" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">all_of</span>(band_cols), <span class="at">names_to =</span> <span class="st">&quot;band&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb10-4"><a href="define-handoff.html#cb10-4" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb10-5"><a href="define-handoff.html#cb10-5" tabindex="-1"></a>    (band <span class="sc">!=</span> <span class="st">&quot;med_SurfaceTemp&quot;</span> <span class="sc">&amp;</span> keep_optical) <span class="sc">|</span></span>
+<span id="cb10-6"><a href="define-handoff.html#cb10-6" tabindex="-1"></a>      (band <span class="sc">==</span> <span class="st">&quot;med_SurfaceTemp&quot;</span> <span class="sc">&amp;</span> thermal_flag_shoreline <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb10-7"><a href="define-handoff.html#cb10-7" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb10-8"><a href="define-handoff.html#cb10-8" tabindex="-1"></a>  <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, sat_corr_key, band, value)</span></code></pre></div>
 <p>Finally, we apply the Gardner and Roy Deming handoff coefficients (harmonized
 to Landsat 7, DSWE1) to the filtered data, using the same application logic
 described earlier in this chapter:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="define-handoff.html#cb10-1" tabindex="-1"></a>gardner_coeffs <span class="ot">&lt;-</span> e_collated_handoffs <span class="sc">%&gt;%</span></span>
-<span id="cb10-2"><a href="define-handoff.html#cb10-2" tabindex="-1"></a>  <span class="fu">filter</span>(dswe <span class="sc">==</span> <span class="st">&quot;DSWE1&quot;</span>, sat_to <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>, correction <span class="sc">==</span> <span class="st">&quot;Gardner&quot;</span>)</span>
-<span id="cb10-3"><a href="define-handoff.html#cb10-3" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="define-handoff.html#cb10-4" tabindex="-1"></a>roy_deming_coeffs <span class="ot">&lt;-</span> e_collated_handoffs <span class="sc">%&gt;%</span></span>
-<span id="cb10-5"><a href="define-handoff.html#cb10-5" tabindex="-1"></a>  <span class="fu">filter</span>(dswe <span class="sc">==</span> <span class="st">&quot;DSWE1&quot;</span>, sat_to <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>, correction <span class="sc">==</span> <span class="st">&quot;Roy&quot;</span>, method <span class="sc">==</span> <span class="st">&quot;deming&quot;</span>)</span>
-<span id="cb10-6"><a href="define-handoff.html#cb10-6" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="define-handoff.html#cb10-7" tabindex="-1"></a><span class="co"># Gardner: corrected = intercept + B1*raw + B2*raw^2</span></span>
-<span id="cb10-8"><a href="define-handoff.html#cb10-8" tabindex="-1"></a>apply_gardner <span class="ot">&lt;-</span> <span class="cf">function</span>(data, coeffs) {</span>
-<span id="cb10-9"><a href="define-handoff.html#cb10-9" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
-<span id="cb10-10"><a href="define-handoff.html#cb10-10" tabindex="-1"></a>    <span class="fu">left_join</span>(coeffs, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;band&quot;</span>, <span class="st">&quot;sat_corr_key&quot;</span> <span class="ot">=</span> <span class="st">&quot;sat_corr&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-11"><a href="define-handoff.html#cb10-11" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>,</span>
-<span id="cb10-12"><a href="define-handoff.html#cb10-12" tabindex="-1"></a>                           value,</span>
-<span id="cb10-13"><a href="define-handoff.html#cb10-13" tabindex="-1"></a>                           intercept <span class="sc">+</span> B1 <span class="sc">*</span> value <span class="sc">+</span> B2 <span class="sc">*</span> value<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-14"><a href="define-handoff.html#cb10-14" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value)</span>
-<span id="cb10-15"><a href="define-handoff.html#cb10-15" tabindex="-1"></a>}</span>
-<span id="cb10-16"><a href="define-handoff.html#cb10-16" tabindex="-1"></a></span>
-<span id="cb10-17"><a href="define-handoff.html#cb10-17" tabindex="-1"></a><span class="co"># Roy Deming: corrected = intercept + slope*raw</span></span>
-<span id="cb10-18"><a href="define-handoff.html#cb10-18" tabindex="-1"></a>apply_roy_deming <span class="ot">&lt;-</span> <span class="cf">function</span>(data, coeffs) {</span>
-<span id="cb10-19"><a href="define-handoff.html#cb10-19" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
-<span id="cb10-20"><a href="define-handoff.html#cb10-20" tabindex="-1"></a>    <span class="fu">left_join</span>(coeffs, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;band&quot;</span>, <span class="st">&quot;sat_corr_key&quot;</span> <span class="ot">=</span> <span class="st">&quot;sat_corr&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-21"><a href="define-handoff.html#cb10-21" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>,</span>
-<span id="cb10-22"><a href="define-handoff.html#cb10-22" tabindex="-1"></a>                           value,</span>
-<span id="cb10-23"><a href="define-handoff.html#cb10-23" tabindex="-1"></a>                           intercept <span class="sc">+</span> slope <span class="sc">*</span> value)) <span class="sc">%&gt;%</span></span>
-<span id="cb10-24"><a href="define-handoff.html#cb10-24" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value)</span>
-<span id="cb10-25"><a href="define-handoff.html#cb10-25" tabindex="-1"></a>}</span>
-<span id="cb10-26"><a href="define-handoff.html#cb10-26" tabindex="-1"></a></span>
-<span id="cb10-27"><a href="define-handoff.html#cb10-27" tabindex="-1"></a>dense_plot_data <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb10-28"><a href="define-handoff.html#cb10-28" tabindex="-1"></a>  dense_long <span class="sc">%&gt;%</span></span>
-<span id="cb10-29"><a href="define-handoff.html#cb10-29" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value) <span class="sc">%&gt;%</span></span>
-<span id="cb10-30"><a href="define-handoff.html#cb10-30" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Raw&quot;</span>),</span>
-<span id="cb10-31"><a href="define-handoff.html#cb10-31" tabindex="-1"></a>  <span class="fu">apply_gardner</span>(dense_long, gardner_coeffs) <span class="sc">%&gt;%</span></span>
-<span id="cb10-32"><a href="define-handoff.html#cb10-32" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Gardner&quot;</span>),</span>
-<span id="cb10-33"><a href="define-handoff.html#cb10-33" tabindex="-1"></a>  <span class="fu">apply_roy_deming</span>(dense_long, roy_deming_coeffs) <span class="sc">%&gt;%</span></span>
-<span id="cb10-34"><a href="define-handoff.html#cb10-34" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Roy Deming&quot;</span>)</span>
-<span id="cb10-35"><a href="define-handoff.html#cb10-35" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb10-36"><a href="define-handoff.html#cb10-36" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="fu">factor</span>(correction, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Raw&quot;</span>, <span class="st">&quot;Gardner&quot;</span>, <span class="st">&quot;Roy Deming&quot;</span>)))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="define-handoff.html#cb11-1" tabindex="-1"></a>gardner_coeffs <span class="ot">&lt;-</span> e_collated_handoffs <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a href="define-handoff.html#cb11-2" tabindex="-1"></a>  <span class="fu">filter</span>(dswe <span class="sc">==</span> <span class="st">&quot;DSWE1&quot;</span>, sat_to <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>, correction <span class="sc">==</span> <span class="st">&quot;Gardner&quot;</span>)</span>
+<span id="cb11-3"><a href="define-handoff.html#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="define-handoff.html#cb11-4" tabindex="-1"></a>roy_deming_coeffs <span class="ot">&lt;-</span> e_collated_handoffs <span class="sc">%&gt;%</span></span>
+<span id="cb11-5"><a href="define-handoff.html#cb11-5" tabindex="-1"></a>  <span class="fu">filter</span>(dswe <span class="sc">==</span> <span class="st">&quot;DSWE1&quot;</span>, sat_to <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>, correction <span class="sc">==</span> <span class="st">&quot;Roy&quot;</span>, method <span class="sc">==</span> <span class="st">&quot;deming&quot;</span>)</span>
+<span id="cb11-6"><a href="define-handoff.html#cb11-6" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="define-handoff.html#cb11-7" tabindex="-1"></a><span class="co"># Gardner: corrected = intercept + B1*raw + B2*raw^2</span></span>
+<span id="cb11-8"><a href="define-handoff.html#cb11-8" tabindex="-1"></a>apply_gardner <span class="ot">&lt;-</span> <span class="cf">function</span>(data, coeffs) {</span>
+<span id="cb11-9"><a href="define-handoff.html#cb11-9" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
+<span id="cb11-10"><a href="define-handoff.html#cb11-10" tabindex="-1"></a>    <span class="fu">left_join</span>(coeffs, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;band&quot;</span>, <span class="st">&quot;sat_corr_key&quot;</span> <span class="ot">=</span> <span class="st">&quot;sat_corr&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-11"><a href="define-handoff.html#cb11-11" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>,</span>
+<span id="cb11-12"><a href="define-handoff.html#cb11-12" tabindex="-1"></a>                           value,</span>
+<span id="cb11-13"><a href="define-handoff.html#cb11-13" tabindex="-1"></a>                           intercept <span class="sc">+</span> B1 <span class="sc">*</span> value <span class="sc">+</span> B2 <span class="sc">*</span> value<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-14"><a href="define-handoff.html#cb11-14" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value)</span>
+<span id="cb11-15"><a href="define-handoff.html#cb11-15" tabindex="-1"></a>}</span>
+<span id="cb11-16"><a href="define-handoff.html#cb11-16" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="define-handoff.html#cb11-17" tabindex="-1"></a><span class="co"># Roy Deming: corrected = intercept + slope*raw</span></span>
+<span id="cb11-18"><a href="define-handoff.html#cb11-18" tabindex="-1"></a>apply_roy_deming <span class="ot">&lt;-</span> <span class="cf">function</span>(data, coeffs) {</span>
+<span id="cb11-19"><a href="define-handoff.html#cb11-19" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
+<span id="cb11-20"><a href="define-handoff.html#cb11-20" tabindex="-1"></a>    <span class="fu">left_join</span>(coeffs, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;band&quot;</span>, <span class="st">&quot;sat_corr_key&quot;</span> <span class="ot">=</span> <span class="st">&quot;sat_corr&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-21"><a href="define-handoff.html#cb11-21" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">if_else</span>(sat_short <span class="sc">==</span> <span class="st">&quot;LS7&quot;</span>,</span>
+<span id="cb11-22"><a href="define-handoff.html#cb11-22" tabindex="-1"></a>                           value,</span>
+<span id="cb11-23"><a href="define-handoff.html#cb11-23" tabindex="-1"></a>                           intercept <span class="sc">+</span> slope <span class="sc">*</span> value)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-24"><a href="define-handoff.html#cb11-24" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value)</span>
+<span id="cb11-25"><a href="define-handoff.html#cb11-25" tabindex="-1"></a>}</span>
+<span id="cb11-26"><a href="define-handoff.html#cb11-26" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="define-handoff.html#cb11-27" tabindex="-1"></a>dense_plot_data <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb11-28"><a href="define-handoff.html#cb11-28" tabindex="-1"></a>  dense_long <span class="sc">%&gt;%</span></span>
+<span id="cb11-29"><a href="define-handoff.html#cb11-29" tabindex="-1"></a>    <span class="fu">select</span>(lakeSR_id, date, mission, sat_short, band, value) <span class="sc">%&gt;%</span></span>
+<span id="cb11-30"><a href="define-handoff.html#cb11-30" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Raw&quot;</span>),</span>
+<span id="cb11-31"><a href="define-handoff.html#cb11-31" tabindex="-1"></a>  <span class="fu">apply_gardner</span>(dense_long, gardner_coeffs) <span class="sc">%&gt;%</span></span>
+<span id="cb11-32"><a href="define-handoff.html#cb11-32" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Gardner&quot;</span>),</span>
+<span id="cb11-33"><a href="define-handoff.html#cb11-33" tabindex="-1"></a>  <span class="fu">apply_roy_deming</span>(dense_long, roy_deming_coeffs) <span class="sc">%&gt;%</span></span>
+<span id="cb11-34"><a href="define-handoff.html#cb11-34" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="st">&quot;Roy Deming&quot;</span>)</span>
+<span id="cb11-35"><a href="define-handoff.html#cb11-35" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-36"><a href="define-handoff.html#cb11-36" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">correction =</span> <span class="fu">factor</span>(correction, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Raw&quot;</span>, <span class="st">&quot;Gardner&quot;</span>, <span class="st">&quot;Roy Deming&quot;</span>)))</span></code></pre></div>
 <p>The figure below compares the raw band time series against the two
 harmonized-to-LS7 versions for this site. If the handoffs are working well,
 the mission-to-mission offsets visible in the “Raw” column should be reduced

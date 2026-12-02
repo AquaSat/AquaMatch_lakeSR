@@ -11,6 +11,9 @@ calculate_roy_handoff <- function(matched_data,
                    c(0.001, 0.001), c(0.001, 0.001),
                    c(0.1, 0.1))
   
+  # matches are stored as parquet; make sure they are a data.table
+  setDT(matched_data)
+
   # perform some quick filters based on the flags we created upstream
   # grab the sites that are in this dataset
   sites <- location_info %>% 

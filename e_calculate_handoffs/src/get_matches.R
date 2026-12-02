@@ -1,9 +1,13 @@
 #' @title Get Matched Landsat Data for Paired Missions
 #'
 #' @description
-#' This function loads, processes, and matches Landsat data from paired missions 
-#' ('early' and 'late') based on specified criteria. This function uses data.table
-#' syntax for efficiency and memory use minimization.
+#' This function loads, processes, and matches Landsat data from paired missions
+#' ('early' and 'late'): observations of the same location by both missions
+#' within one day of each other. Only the columns needed for the handoffs are
+#' read, and only rows that could be matched (within the dates both missions
+#' have data) and that pass the conservative quality filters are loaded into R
+#' (see `read_clear_lakeSR()`). This function uses data.table syntax for
+#' efficiency and memory use minimization.
 #'
 #' @param files Character string specifying the directory path and file names of the feather files.
 #' @param dswe Character string specifying the Dynamic Surface Water Extent (DSWE) criteria.
@@ -11,105 +15,91 @@
 #' @param early_LS_mission Character string specifying the early Landsat mission (e.g., "Landsat5", "Landsat7").
 #' @param late_LS_mission Character string specifying the late Landsat mission (e.g., "Landsat8", "Landsat9").
 #'
-#' @returns A data.table containing matched Landsat data from early and late periods.
+#' @returns A data.table containing matched Landsat data from early and late
+#' periods: `lakeSR_id` and the `date`, `sat_id`, and median band columns of
+#' each mission, prefixed `early_` and `late_`. Rows are ordered by `lakeSR_id`
+#' and early-mission date.
 #'
 #'
-get_matches <- function(files, dswe, gee_version, qa_version,
+get_matches <- function(files, dswe, qa_version,
                         early_LS_mission, late_LS_mission){
+
+  # locate files ------------------------------------------------------------
+
+  find_file <- function(mission) {
+    files %>%
+      .[grepl(mission, .)] %>%
+      .[grepl(qa_version, .)] %>%
+      .[grepl(paste0("_", dswe, "_"), .)]
+  }
+  early_file <- find_file(early_LS_mission)
+  late_file <- find_file(late_LS_mission)
+
+  metadata_file <- function(mission) {
+    group <- if (mission %in% c("Landsat8", "Landsat9")) "LS89" else "LS457"
+    paste0("d_qa_filter_sort/sort/", qa_version, "/lakeSR_metadata_",
+           group, "_export_", qa_version, ".csv")
+  }
+
+  # columns and date overlap ------------------------------------------------
+
+  early_info <- lakeSR_file_info(early_file)
+  late_info <- lakeSR_file_info(late_file)
+  
+  # median band columns in both files
+  bands <- intersect(grep("^med_", early_info$columns, value = TRUE),
+                     grep("^med_", late_info$columns, value = TRUE))
+  columns <- c("lakeSR_id", "date", "sat_id", bands)
+  
+  # matches are within one day, so only rows within a day of the other 
+  # mission's date range can be matched
+  early_range <- early_info$date_range
+  late_range <- late_info$date_range
   
   # load filtered data ------------------------------------------------------
-  
-  early <- files[grepl(early_LS_mission, files)] %>% 
-    .[grepl(qa_version, .)] %>%
-    .[grepl(paste0("_", dswe, "_"), .)] %>% 
-    read_feather(.) %>% 
-    # add early prefix
-    rename_with(~ paste0("early_", .x), recycle0 = TRUE) %>% 
-    # rename id column back
-    rename(lakeSR_id = early_lakeSR_id)
-  
-  late <- files[grepl(late_LS_mission, files)] %>% 
-    .[grepl(qa_version, .)] %>% 
-    .[grepl(paste0("_", dswe, "_"), .)] %>% 
-    read_feather(.) %>% 
-    # add late prefix
-    rename_with(~ paste0("late_", .x), recycle0 = TRUE) %>% 
-    # rename id col back
-    rename(lakeSR_id = late_lakeSR_id)
-  
-  # prep data ---------------------------------------------------------------
-  
-  # convert to DT by reference
-  setDT(early)
-  # grab pathrow from source
-  early[, early_pathrow := str_extract(early_source, "(?<=_)\\d{6}(?=_)")]
-  
-  # convert to DT by reference
-  setDT(late)
-  # grab pathrow from source
-  late[, late_pathrow := str_extract(late_source, "(?<=_)\\d{6}(?=_)")]
-  
-  # filter conservatively ---------------------------------------------------
-  
-  metadata_file_early <- switch(EXPR = early_LS_mission,
-                                Landsat4 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
-                                Landsat5 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                                Landsat7 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                                Landsat8 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
-                                Landsat9 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
-  
-  metadata_file_late <- switch(EXPR = late_LS_mission,
-                               Landsat4 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"),
-                               Landsat5 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                               Landsat7 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS457_export_", qa_version, ".csv"), 
-                               Landsat8 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"), 
-                               Landsat9 = paste0("d_qa_filter_sort/sort/lakeSR_metadata_LS89_export_", qa_version, ".csv"))
-  
-  
-  ## do some additional conservative filtering for best quality data
-  # filter for scene-level cloud cover < 50
-  metadata_early <- read_csv(metadata_file_early) %>% 
-    filter(sat_id %in% early$early_sat_id, CLOUD_COVER <= 50)
-  metadata_late <- read_csv(metadata_file_late) %>% 
-    filter(sat_id %in% late$late_sat_id, CLOUD_COVER <= 50)
-  
-  # filter in place using data.table syntax - low cloud cover, no clouds
-  # in aoi, no flags for temp min/max
-  early <- early[
-    early_sat_id %in% metadata_early$sat_id &
-      early_prop_clouds == 0 &
-      early_flag_temp_min == 0 &
-      early_flag_temp_max == 0
-  ]
 
-  late <- late[
-    late_sat_id %in% metadata_late$sat_id &
-      late_prop_clouds == 0 &
-      late_flag_temp_min == 0 &
-      late_flag_temp_max == 0
-  ]
+  # low cloud cover, no clouds in aoi, no flags for temp min/max
+  early <- read_clear_lakeSR(file = early_file,
+                             columns = columns,
+                             metadata_file = metadata_file(early_LS_mission),
+                             date_range = late_range + c(-1, 1))
+  late <- read_clear_lakeSR(file = late_file,
+                            columns = columns,
+                            metadata_file = metadata_file(late_LS_mission),
+                            date_range = early_range + c(-1, 1))
 
-  
   # make paired dataset ------------------------------------------------------
-  
-  # set keys by date range for matching
-  early[, start := early_date - days(1)]
-  early[, end := early_date + days(1)]
-  setkeyv(early, c("lakeSR_id", "start", "end"))
-  
-  late[, start := late_date]
-  late[, end := late_date]
-  setkeyv(late, c("lakeSR_id", "start", "end"))
-  
-  matched <- foverlaps(x = early, y = late, 
-                       by.x = key(early),
-                       by.y = key(late), 
-                       type = "any", nomatch = NULL, mult = "all")
-  
+
+  # setkey() is a stable sort, so ties keep file order
+  setkeyv(early, c("lakeSR_id", "date"))
+  setkeyv(late, c("lakeSR_id", "date"))
+  early[, early_row := .I]
+  late[, late_row := .I]
+
+  # find row pairs where the late date is within a day of the early date as
+  # three equi-joins (dates are whole days)
+  late_keys <- late[, .(lakeSR_id, date, late_row)]
+  pairs <- rbindlist(lapply(-1:1, \(offset) {
+    late_keys[early[, .(lakeSR_id, date = date + offset, early_row)],
+              .(early_row, late_row),
+              on = .(lakeSR_id, date), nomatch = NULL, allow.cartesian = TRUE]
+  }))
+  # order by early row, then late row
+  setorder(pairs, early_row, late_row)
+
+  early[, early_row := NULL]
+  late[, late_row := NULL]
+  setnames(early, setdiff(names(early), "lakeSR_id"),
+           paste0("early_", setdiff(names(early), "lakeSR_id")))
+  setnames(late, names(late), paste0("late_", names(late)))
+
+  matched <- cbind(early[pairs$early_row],
+                   late[pairs$late_row, !"late_lakeSR_id"])
+
   # do some cache-clearing
-  rm(early, late)
+  rm(early, late, pairs, late_keys)
   gc()
-  
+
   matched
-  
+
 }

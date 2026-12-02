@@ -23,7 +23,7 @@
 <meta name="author" content="ROSSyndicate" />
 
 
-<meta name="date" content="2026-08-18" />
+<meta name="date" content="2026-12-02" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -199,7 +199,8 @@ div.csl-indent {
 <li class="chapter" data-level="3.2.1" data-path="locs-data-acq.html"><a href="locs-data-acq.html#rs-vis"><i class="fa fa-check"></i><b>3.2.1</b> Harmonizing siteSR site types</a></li>
 <li class="chapter" data-level="3.2.2" data-path="locs-data-acq.html"><a href="locs-data-acq.html#fl-wb-assignment"><i class="fa fa-check"></i><b>3.2.2</b> Assignment of NHD flowline and waterbodies</a></li>
 <li class="chapter" data-level="3.2.3" data-path="locs-data-acq.html"><a href="locs-data-acq.html#assessing-for-remote-sensing-visibility"><i class="fa fa-check"></i><b>3.2.3</b> Assessing for remote sensing visibility</a></li>
-<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.4</b> siteSR updates in AquaMatch</a></li>
+<li class="chapter" data-level="3.2.4" data-path="locs-data-acq.html"><a href="locs-data-acq.html#site-grouping"><i class="fa fa-check"></i><b>3.2.4</b> Grouping sites to reduce redundant extraction</a></li>
+<li class="chapter" data-level="3.2.5" data-path="locs-data-acq.html"><a href="locs-data-acq.html#sitesr-updates-in-aquamatch"><i class="fa fa-check"></i><b>3.2.5</b> siteSR updates in AquaMatch</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="4" data-path="software-settings.html"><a href="software-settings.html"><i class="fa fa-check"></i><b>4</b> Satellite Data Acquisition Software and Settings</a>
@@ -248,7 +249,7 @@ div.csl-indent {
 <li class="chapter" data-level="7.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#raw-lakesr"><i class="fa fa-check"></i><b>7.1</b> Raw lakeSR &amp; siteSR stack collation</a></li>
 <li class="chapter" data-level="7.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#post-hoc-filters"><i class="fa fa-check"></i><b>7.2</b> Post-hoc filters</a>
 <ul>
-<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-truncation"><i class="fa fa-check"></i><b>7.2.1</b> Data Truncation</a></li>
+<li class="chapter" data-level="7.2.1" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#data-rounding"><i class="fa fa-check"></i><b>7.2.1</b> Data Rounding</a></li>
 <li class="chapter" data-level="7.2.2" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-4-qa-summary"><i class="fa fa-check"></i><b>7.2.2</b> Landsat 4 QA Summary</a></li>
 <li class="chapter" data-level="7.2.3" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-5-qa-summary"><i class="fa fa-check"></i><b>7.2.3</b> Landsat 5 QA Summary</a></li>
 <li class="chapter" data-level="7.2.4" data-path="post-hoc-qa.html"><a href="post-hoc-qa.html#landsat-7-qa-summary"><i class="fa fa-check"></i><b>7.2.4</b> Landsat 7 QA Summary</a></li>
@@ -394,7 +395,7 @@ OLI/TIRS
 <td align="center">N/A</td>
 <td>Launch Date
 through
-2024-12-31</td>
+2026-10-15</td>
 </tr>
 <tr class="odd">
 <td>Landsat 9
@@ -405,7 +406,7 @@ OLI-2/TIRS-2
 <td align="center">N/A</td>
 <td>Launch Date
 through
-2024-12-31</td>
+2026-10-15</td>
 </tr>
 </tbody>
 </table>
@@ -580,10 +581,46 @@ which the data are stored. TM and ETM+ data are stored as 8-bit data products
 (2<sup>14</sup>), where higher numbers allow for greater precision of measurement in a
 given band. All Collection 2 Level 2 Surface Reflectance and Surface Temperature
 data have been rescaled and stored as unsigned 16 bit values (range for SR and
-ST bands are are 65536 shades, or 2<sup>16</sup>). Since Collection 2 rescaling to a
-higher number of bits creates false precision across all satellites, we truncate
-the surface reflectance values to three significant digits for Landsat 4 - 7,
-four digits for Landsat 8, and five digits for Landsat 9.</p>
+ST bands are are 65536 shades, or 2<sup>16</sup>).</p>
+<p>Rescaling to a higher number of bits creates false precision across all
+satellites. The Collection 2 Surface Reflectance product is stored with a
+resolution of 0.0000275 per integer count (with an offset of -0.2), but the
+usable range of the stored values is only a subset of the 16 bits: reflectance
+values from 0 to 1 correspond to integer values of 7,273 to 43,636, or roughly
+36,000 of the 65,536 possible values. More importantly, the sensors themselves
+only recorded 256 (Landsat 4-7), 4,096 (Landsat 8), or 16,384 (Landsat 9)
+levels per band, so the resolution of the stored product is artificial
+precision and not actual accuracy.</p>
+<p>To avoid conveying false precision, we round the optical (surface reflectance)
+summaries to a number of decimal places based on the radiometric resolution of
+each sensor: three decimals for Landsat 4, 5, and 7 (8-bit; one level is on the
+order of a few thousandths of reflectance), four decimals for Landsat 8 (12-bit;
+one level is on the order of a few ten-thousandths of reflectance), and five
+decimals for Landsat 9 (14-bit; one level is on the order of several
+hundred-thousandths of reflectance). In each case, the number of decimals is the
+first that is finer than one level of the sensor’s radiometric resolution. Thermal data are rounded to two decimals for all
+missions. This is appropriate for Landsat 8 and 9, whose thermal sensors are
+12-bit (one level is on the order of 0.04 K), but it overestimates the precision
+of Landsat 4, 5, and 7, whose thermal bands are 8-bit (one level is on the order
+of several tenths of a Kelvin). Rounding is applied before the NIR/SWIR QA
+filter (see section <a href="post-hoc-qa.html#data-rounding">7.2.1</a>), so the published values always
+satisfy the filter.</p>
+<p>This rounding is based on radiometric resolution only. The Surface Reflectance
+and Surface Temperature products have their own accuracy and uncertainty, such
+as from the atmospheric correction and its auxiliary inputs, that are not
+included in our data handling and that users should consider separately.</p>
+<p><strong>Thermal data and resampling.</strong> The native resolution of the thermal bands
+(120 m for TM, 60 m for ETM+, and 100 m for TIRS) is coarser than the 30 m grid
+that Collection 2 resamples to and that we use for extraction. Neighboring 30 m
+thermal pixels are therefore not independent measurements, so the pixel counts
+(<code>pCount_*</code>), the minimum pixel threshold used in the QA, and the spread of the
+thermal pixels (<code>sd_SurfaceTemp</code>) describe the 30 m grid and overstate the
+number of independent thermal observations within a site buffer. To evaluate
+whether thermal data are affected by the shoreline at the native resolution, use
+the thermal shoreline flag columns (<code>flag_thermal_TM_shoreline</code>,
+<code>flag_thermal_ETM_shoreline</code>, <code>flag_thermal_TIRS_shoreline</code>), which are based on
+the native thermal resolution of each sensor. We have not otherwise accounted
+for the resampling of thermal data.</p>
 </div>
 </div>
 <div id="surface-reflectance-product" class="section level2 hasAnchor" number="5.3">

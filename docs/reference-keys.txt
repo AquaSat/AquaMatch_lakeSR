@@ -1,9 +1,18 @@
-fig:NHDPlusV2-HUC4
+fig:NHD-HUC4
 fig:WI-lakes
 fig:siteSR-types-WQP
 fig:siteSR-types-NWIS
 fig:siteSR-types-AM
 fig:siteSR-filtered
+fig:overlap-illustration
+fig:largest-group
+fig:largest-waterbody-group
+fig:waterbody-example
+fig:flowline-sparse-example
+fig:flowline-example
+fig:singleton-example
+fig:grouping-summary
+tab:grouping-by-type
 tab:roy-table
 tab:roy-coeff-dem-corr7
 tab:roy-coeff-dem-corr8
@@ -38,6 +47,8 @@ siteSR-locs
 rs-vis
 fl-wb-assignment
 assessing-for-remote-sensing-visibility
+site-grouping
+site-grouping-examples
 sitesr-updates-in-aquamatch
 software-settings
 r-environment-and-package-information
@@ -67,7 +78,7 @@ payload-handling
 post-hoc-qa
 raw-lakesr
 post-hoc-filters
-data-truncation
+data-rounding
 landsat-4-qa-summary
 landsat-5-qa-summary
 landsat-7-qa-summary

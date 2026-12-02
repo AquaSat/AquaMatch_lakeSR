@@ -31,24 +31,29 @@ e_calculate_handoffs <- list(
   # subset LS 4/5/7/8/9 for Roy adapted handoff date range -----------------------
   
   # the Landsat records are still too large to collate in targets (even using
-  # data.table), so here, we're subsetting by date range and returning the 
-  # 1-99 quantiles to keep things efficient with targets. This is the adapted
+  # data.table), so here, we're subsetting by date range (only rows in the
+  # date range are loaded) and returning the 1-99 quantiles to keep things
+  # efficient with targets. This is the adapted
   # Roy et al 2016 method used in Gardner et al (Color of Rivers)
   
   tar_target(
     name = e_LS4_forLS45corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LT04",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("1984-05-01"), 
-                                  end_date = ymd("1993-08-01"),
-                                  for_corr = "LS5",
-                                  record_length_prop = 0.4, # no data here unless < 0.5-0.6
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LT04",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("1984-05-01"), 
+                          end_date = ymd("1993-08-01"),
+                          for_corr = "LS5",
+                          record_length_prop = 0.4, # no data here unless < 0.5-0.6
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -56,18 +61,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS5_forLS45corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LT05",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("1984-05-01"), 
-                                  end_date = ymd("1993-08-01"),
-                                  for_corr = "LS4",
-                                  record_length_prop = 0.4,
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LT05",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("1984-05-01"), 
+                          end_date = ymd("1993-08-01"),
+                          for_corr = "LS4",
+                          record_length_prop = 0.4,
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -75,18 +84,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS5_forLS57corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LT05",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("1999-04-15"), 
-                                  end_date = ymd("2013-06-05"),
-                                  for_corr = "LS7",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LT05",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("1999-04-15"), 
+                          end_date = ymd("2013-06-05"),
+                          for_corr = "LS7",
+                          record_length_prop = 0.75,
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -94,18 +107,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS7_forLS57corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LE07",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("1999-04-15"), 
-                                  end_date = ymd("2013-06-05"),
-                                  for_corr = "LS5",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LE07",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("1999-04-15"), 
+                          end_date = ymd("2013-06-05"),
+                          for_corr = "LS5",
+                          record_length_prop = 0.75,
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -113,18 +130,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS7_forLS78corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LE07",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("2013-02-11"), 
-                                  end_date = ymd("2022-04-16"),
-                                  for_corr = "LS8",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LE07",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("2013-02-11"), 
+                          end_date = ymd("2022-04-16"),
+                          for_corr = "LS8",
+                          record_length_prop = 0.75,
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -132,18 +153,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS8_forLS78corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LC08",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("2013-02-11"), 
-                                  end_date = ymd("2022-04-16"),
-                                  for_corr = "LS7",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LC08",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("2013-02-11"), 
+                          end_date = ymd("2022-04-16"),
+                          for_corr = "LS7",
+                          record_length_prop = 0.75,
+                          bands = c("med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -151,18 +176,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS8_forLS89corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LC08",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("2021-09-27"), 
-                                  end_date = ymd("2024-12-31"),
-                                  for_corr = "LS9",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Aerosol", "med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LC08",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("2021-09-27"), 
+                          end_date = ymd("2024-12-31"),
+                          for_corr = "LS9",
+                          record_length_prop = 0.75,
+                          bands = c("med_Aerosol", "med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -170,18 +199,22 @@ e_calculate_handoffs <- list(
   
   tar_target(
     name = e_LS9_forLS89corr_quantiles,
-    command = get_quantile_values(qa_files = d_lakeSR_feather_files,
-                                  version_id = d_qa_version_identifier,
-                                  mission_id = "LC09",
-                                  location_info = a_poi_with_flags,
-                                  dswe = c_dswe_types,
-                                  start_date = ymd("2021-09-27"), 
-                                  end_date = ymd("2024-12-31"),
-                                  for_corr = "LS8",
-                                  record_length_prop = 0.75,
-                                  bands = c("med_Aerosol", "med_Red", "med_Green", "med_Blue", 
-                                            "med_Nir", "med_Swir1", "med_Swir2",
-                                            "med_SurfaceTemp")),
+    command = {
+      # metadata exports are read by file path in get_quantile_values()
+      d_Landsat_metadata_formatted
+      get_quantile_values(qa_files = d_lakeSR_files,
+                          version_id = d_qa_version_identifier,
+                          mission_id = "LC09",
+                          location_info = a_poi_with_flags,
+                          dswe = c_dswe_types,
+                          start_date = ymd("2021-09-27"), 
+                          end_date = ymd("2024-12-31"),
+                          for_corr = "LS8",
+                          record_length_prop = 0.75,
+                          bands = c("med_Aerosol", "med_Red", "med_Green", "med_Blue", 
+                                    "med_Nir", "med_Swir1", "med_Swir2",
+                                    "med_SurfaceTemp"))
+    },
     pattern = map(c_dswe_types), 
     packages = c("data.table", "tidyverse", "arrow"), 
     deployment = "main" # these are still too large for multicore!
@@ -194,53 +227,66 @@ e_calculate_handoffs <- list(
   # 2016 method
   
   # these are too large to do both dswe at the same time, so break out into indiv
-  # matches per dswe type:
+  # matches per dswe type. Matches are stored as parquet files, which are much
+  # faster to write and read than the default rds:
   
   tar_target(
     name = e_LS45_DSWE1_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat4", late_LS_mission = "Landsat5")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS57_DSWE1_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat5", late_LS_mission = "Landsat7")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS78_DSWE1_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat7", late_LS_mission = "Landsat8")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS89_DSWE1_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat8", late_LS_mission = "Landsat9")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -248,48 +294,60 @@ e_calculate_handoffs <- list(
   tar_target(
     name = e_LS45_DSWE1a_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1a", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat4", late_LS_mission = "Landsat5")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS57_DSWE1a_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1a", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat5", late_LS_mission = "Landsat7")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS78_DSWE1a_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1a", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat7", late_LS_mission = "Landsat8")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
   tar_target(
     name = e_LS89_DSWE1a_matches,
     command = {
-      get_matches(files = d_lakeSR_feather_files, 
+      # metadata exports are read by file path in get_matches()
+      d_Landsat_metadata_formatted
+      get_matches(files = d_lakeSR_files, 
                   dswe = "DSWE1a", 
                   qa_version = d_qa_version_identifier,
                   early_LS_mission = "Landsat8", late_LS_mission = "Landsat9")
     },
     packages = c("data.table", "tidyverse", "arrow"),
+    format = "parquet",
     deployment = "main"
   ),
   
@@ -374,7 +432,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -390,7 +448,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -406,7 +464,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -422,7 +480,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ), 
   
@@ -438,7 +496,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -454,7 +512,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -470,7 +528,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -486,7 +544,7 @@ e_calculate_handoffs <- list(
                             bands = e_bands_for_correction,
                             DSWE = "DSWE1a")
     },
-    packages = c("tidyverse", "deming"),
+    packages = c("tidyverse", "data.table", "deming"),
     deployment = "main"
   ),
   
@@ -518,10 +576,12 @@ e_calculate_handoffs <- list(
     command = {
       handoffs <- bind_rows(e_Roy_handoffs, e_Gardner_handoffs) %>%
         select(band, correction, dswe, sat_corr, sat_to, method, intercept, slope, B1, B2, min_in_val, max_in_val)
+      # GEE version is the GEE run date if GEE is re-run, otherwise 
+      # `collated_version` (see `d_gee_version_identifier`)
       write_csv(handoffs, paste0("e_calculate_handoffs/out/lakeSR_collated_handoffs_GEEv",
-                                 lakeSR_config$collated_version,
+                                 d_gee_version_identifier,
                                  "_QAv", 
-                                 lakeSR_config$qa_version, 
+                                 d_qa_version_identifier, 
                                  ".csv"))
     }
   )

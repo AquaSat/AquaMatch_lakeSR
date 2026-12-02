@@ -12,7 +12,9 @@
 #' @param gee_identifier date string formatted yyyy-mm-dd used to version the
 #' original gee pull. This is set in the general configuration yaml under 
 #' `collated_version`
-#' @param out_path Directory where updated files should be saved. 
+#' @param out_path Directory where updated files should be saved (created if 
+#' it doesn't exist). In the pipeline, this is a folder for the QA version 
+#' (`d_qa_filter_sort/sort/{qa_version}/`). 
 #' 
 #' @returns full relative file path of saved file.
 #' 
@@ -32,7 +34,7 @@ prep_LS_metadata_for_export <- function(file,
          without a valid DSWE type or `metadata` in the file name.")
   }
   
-  data <- read_feather(file)
+  data <- read_arrow_file(file)
   # use set to silence warnings and increase efficiency
   setDT(data)
   
@@ -46,7 +48,7 @@ prep_LS_metadata_for_export <- function(file,
     "IMAGE_QUALITY_OLI"
   }
   
-  data[image_qual_name >= 8]
+  data <- data[get(image_qual_name) >= 8]
   
   # we'll export a handful of columns of the metadata that may be useful in 
   # diagnostics/modeling
@@ -79,20 +81,23 @@ prep_LS_metadata_for_export <- function(file,
   new_fn <- str_replace(fn, 
                         "LSC2_poi_collated_metadata", 
                         "lakeSR_metadata") %>% 
+    # collated files are Parquet files if downloaded from Drive
     str_replace(., 
-                paste0(gee_identifier, ".feather"), 
+                paste0(gee_identifier, "\\.(feather|parquet)$"), 
                 paste0("export_", qa_identifier, ext)) 
   
-  # store the new file path
+  # store the new file path, making sure out_path exists (both metadata 
+  # exports may be made at once)
+  dir.create(out_path, recursive = TRUE, showWarnings = FALSE)
   full_file_path <- file.path(out_path, new_fn)
   
   if (file_type == "csv") {
     write_csv(data, full_file_path)
   }
   if (file_type == "feather") {
-    write_feather(data,
-                  full_file_path,
-                  compression = "lz4")
+    write_ipc_file(data,
+                   full_file_path,
+                   compression = "lz4")
   }
   
   full_file_path
